@@ -2,10 +2,24 @@ const raiz = document.documentElement;
 const limitar = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 // Tema: segue o aparelho até a pessoa escolher
-document.querySelector('.tema').addEventListener('click', () => {
-  const escuro = raiz.dataset.tema ? raiz.dataset.tema === 'escuro' : matchMedia('(prefers-color-scheme: dark)').matches;
-  raiz.dataset.tema = escuro ? 'claro' : 'escuro';
-  try { localStorage.setItem('tema', raiz.dataset.tema); } catch { /* navegação privada */ }
+const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+document.querySelector('.tema').addEventListener('click', (e) => {
+  const trocar = () => {
+    const escuro = raiz.dataset.tema ? raiz.dataset.tema === 'escuro' : matchMedia('(prefers-color-scheme: dark)').matches;
+    raiz.dataset.tema = escuro ? 'claro' : 'escuro';
+    try { localStorage.setItem('tema', raiz.dataset.tema); } catch { /* navegação privada */ }
+  };
+  if (!document.startViewTransition || calmo.matches) return trocar();
+  // o tema novo abre em círculo a partir do botão
+  const b = e.currentTarget.getBoundingClientRect();
+  const [x, y] = [b.left + b.width / 2, b.top + b.height / 2];
+  raiz.style.setProperty('--vx', `${x}px`);
+  raiz.style.setProperty('--vy', `${y}px`);
+  raiz.style.setProperty('--vr', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+  raiz.classList.add('trocando');
+  const fim = () => raiz.classList.remove('trocando');
+  document.startViewTransition(trocar).finished.finally(fim);
+  setTimeout(fim, 1200);
 });
 
 // Rolagem: o café da caneca vai acabando e o fluxo da experiência acende empresa por empresa
@@ -64,23 +78,43 @@ for (const svg of document.querySelectorAll('.ligacao')) {
     }
     trechos.forEach((d, i) => svg.querySelectorAll(`.b${i}`).forEach((p) => p.setAttribute('d', d)));
   };
+  // Clicar no gatilho dispara a automação na hora: o pulso corre os fios e o notebook responde
+  let volta;
+  const rodar = () => {
+    const pulsos = svg.getAnimations({ subtree: true }).filter((a) => /^[pnk]\d$/.test(a.animationName));
+    pulsos.forEach((a) => { a.currentTime = 150; a.playbackRate = 2.6; });
+    clearTimeout(volta);
+    volta = setTimeout(() => {
+      pulsos.forEach((a) => { a.playbackRate = 1; });
+      const feito = document.createElement('i');
+      feito.className = 'feito';
+      feito.addEventListener('animationend', () => feito.remove());
+      document.querySelector('.sala').append(feito);
+      setTimeout(() => feito.remove(), 2600);
+    }, pulsos.length ? 2200 : 0);
+  };
   blocos.forEach((bloco, i) => {
     let pega = null;
+    let moveu = false;
     const ponto = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
     bloco.addEventListener('pointerdown', (e) => {
       const p = ponto(e);
       pega = [p.x - pos[i][0], p.y - pos[i][1]];
+      moveu = false;
       bloco.setPointerCapture(e.pointerId);
       e.preventDefault();
     });
     bloco.addEventListener('pointermove', (e) => {
       if (!pega) return;
       const p = ponto(e);
+      const novo = [Math.round(limitar(p.x - pega[0], r + 8, largura - r - 40)), Math.round(limitar(p.y - pega[1], r + 4, altura - r - 26))];
+      if (!moveu && Math.hypot(novo[0] - pos[i][0], novo[1] - pos[i][1]) < 4) return;
+      moveu = true;
       pos[i] = [Math.round(limitar(p.x - pega[0], r + 8, largura - r - 40)), Math.round(limitar(p.y - pega[1], r + 4, altura - r - 26))];
       redesenhar();
     });
     const solta = () => { pega = null; };
-    bloco.addEventListener('pointerup', solta);
+    bloco.addEventListener('pointerup', () => { if (pega && !moveu && i === 0) rodar(); solta(); });
     bloco.addEventListener('pointercancel', solta);
   });
 }

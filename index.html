@@ -49,18 +49,26 @@
 <main id="conteudo">
   <section class="abertura largura" id="inicio">
     <div class="fala">
+      <p class="agora"><i></i>Analista de TI na Fama Soluções</p>
       <h1>Wilkens <span>Costa</span></h1>
-      <p class="resumo">Analista de TI no Ceará. Cuido de infraestrutura, redes e segurança da informação, e automatizo o que ainda é feito na mão.</p>
+      <p class="resumo">Cuido de infraestrutura, redes e segurança da informação no Ceará, e automatizo o que ainda é feito na mão.</p>
       <div class="acoes">
         <a class="botao cheio" href="Curriculo-Wilkens-Costa.pdf" download>Baixar currículo em PDF</a>
         <a class="botao" href="https://wa.me/5585986177778?text=Ol%C3%A1%20Wilkens!%20Vi%20seu%20curr%C3%ADculo%20e%20gostaria%20de%20conversar." target="_blank" rel="noopener">Chamar no WhatsApp</a>
       </div>
     </div>
     <div class="sala">
-      <img class="parede" src="img/sala.webp" width="212" height="240" alt="">
+      <picture>
+        <source srcset="img/sala-dia-parada.webp" media="(prefers-reduced-motion: reduce)">
+        <img class="parede" src="img/sala-dia.webp" width="212" height="240" alt="">
+      </picture>
+      <picture>
+        <source srcset="img/sala-noite-parada.webp" media="(prefers-reduced-motion: reduce)">
+        <img class="parede noite" src="img/sala-noite.webp" width="212" height="240" alt="">
+      </picture>
       <picture>
         <source srcset="img/wilkens-parado.webp" media="(prefers-reduced-motion: reduce)">
-        <img class="eu" src="img/wilkens.webp" width="190" height="174" alt="Pixel art do Wilkens à noite, no notebook, com uma caneca de café na mão e um gato siamês ao lado" fetchpriority="high">
+        <img class="eu" src="img/wilkens.webp" width="190" height="174" alt="Pixel art do Wilkens no notebook, com uma caneca de café na mão e um gato siamês ao lado" fetchpriority="high">
       </picture>
       <button class="carinho" type="button" aria-label="Fazer carinho no gato"></button>
     </div>
@@ -121,11 +129,11 @@
       </a>
       <a class="projeto dga" href="https://dga-imobiliaria.vercel.app" target="_blank" rel="noopener">
         <span class="texto"><strong>DGA Imobiliária</strong><span>Site institucional, feito em TypeScript</span><em>dga-imobiliaria.vercel.app</em></span>
-        <span class="tela"><img src="img/dga.webp" width="1120" height="3267" alt="Página do site da DGA Imobiliária" loading="lazy"></span>
+        <span class="tela"><img src="img/dga.webp" width="1120" height="3526" alt="Página do site da DGA Imobiliária" loading="lazy"></span>
       </a>
       <a class="projeto link" href="https://linkgeralluziarayane.vercel.app" target="_blank" rel="noopener">
         <span class="texto"><strong>Link3Ray</strong><span>Página de links, feita em Next.js</span><em>linkgeralluziarayane.vercel.app</em></span>
-        <span class="tela fone"><img src="img/link3ray.webp" width="645" height="1350" alt="Página de links da Dra. Luzia Rayane no celular" loading="lazy"></span>
+        <span class="tela fone"><img src="img/link3ray.webp" width="645" height="1545" alt="Página de links da Dra. Luzia Rayane no celular" loading="lazy"></span>
       </a>
     </div>
     <p class="mais"><a class="seta" href="https://github.com/wilkens-costa?tab=repositories" target="_blank" rel="noopener">Todos os repositórios no GitHub</a></p>
@@ -171,6 +179,7 @@
 
 <footer class="contato" id="contato">
   <div class="passeio" aria-hidden="true"><i></i></div>
+  <div class="nuvens" aria-hidden="true"></div>
   <div class="largura">
     <h2>Contato</h2>
     <a class="email" href="mailto:wilkens.costa@outlook.com">wilkens.costa@outlook.com</a>
