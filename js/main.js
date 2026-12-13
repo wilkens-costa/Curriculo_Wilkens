@@ -1,6 +1,18 @@
 const raiz = document.documentElement;
 const limitar = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
+// Tempo no emprego atual, contado a partir do mês de entrada
+document.querySelectorAll('[data-desde]').forEach((el) => {
+  const [ano, mes] = el.dataset.desde.split('-').map(Number);
+  const hoje = new Date();
+  const meses = (hoje.getFullYear() - ano) * 12 + hoje.getMonth() + 1 - mes;
+  if (meses < 1) return;
+  const anos = Math.floor(meses / 12);
+  const resto = meses % 12;
+  const partes = [anos && `${anos} ${anos > 1 ? 'anos' : 'ano'}`, resto && `${resto} ${resto > 1 ? 'meses' : 'mês'}`].filter(Boolean);
+  el.textContent = ` · ${partes.join(' e ')}`;
+});
+
 // Tema: segue o aparelho até a pessoa escolher
 const calmo = matchMedia('(prefers-reduced-motion: reduce)');
 document.querySelector('.tema').addEventListener('click', (e) => {

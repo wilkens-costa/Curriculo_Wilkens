@@ -95,13 +95,20 @@ h3{font-size:1.5rem;font-weight:600;line-height:1.2;letter-spacing:-.018em}
 .cargo{font-weight:500;font-size:1.12rem}
 .cargo span{color:var(--leve);font-weight:400}.passo .cargo span{margin-left:.5rem}
 .usa{color:var(--leve);font-size:.98rem}
+/* emprego atual: as frentes de trabalho, uma por linha */
+.frentes{margin-top:1.15rem;max-width:50em;display:grid;grid-template-columns:max-content minmax(0,1fr);border-top:1px solid var(--linha)}
+.frentes div{display:grid;grid-template-columns:subgrid;grid-column:1/-1;column-gap:1.75rem;padding:.62rem 0;border-bottom:1px solid var(--linha)}
+.frentes dt{font-weight:600}.frentes dd{color:var(--leve)}
+.frentes+.usa{margin-top:1rem}
+[data-desde]{font-style:normal}
+@media(max-width:700px){.frentes{display:block}.frentes div{display:block}.frentes dd{margin-top:.1rem}}
 .seta{font-weight:500;text-decoration:underline;text-decoration-color:var(--linha);text-decoration-thickness:2px;text-underline-offset:.35em;transition:text-decoration-color .2s}
 .seta:hover,a:hover>span>.seta{text-decoration-color:var(--acento)}
 
 /* experiência: o fluxo da abertura continua, e cada empresa é um bloco dele */
 .trilhas{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(2.5rem,6vw,6rem);align-items:start}
-.fluxo{--no:116px;position:relative}
-.fluxo::before,.fluxo::after{content:"";position:absolute;left:calc(var(--no)/2 - 2px);top:calc(var(--no)/2);bottom:var(--fim,9rem);width:4px;border-radius:4px;background:var(--linha)}
+.fluxo{--no:116px;position:relative;isolation:isolate}
+.fluxo::before,.fluxo::after{content:"";position:absolute;left:calc(var(--no)/2 - 2px);top:calc(var(--no)/2);bottom:var(--fim,9rem);width:4px;border-radius:4px;background:var(--linha);z-index:-1}
 .fluxo::after{background:var(--acento);transform-origin:top;transform:scaleY(var(--fio,0))}
 .passo{position:relative;display:grid;grid-template-columns:var(--no) minmax(0,1fr);gap:clamp(1.25rem,3vw,3rem);padding-bottom:clamp(3.5rem,9vh,6rem)}
 .passo:last-child{padding-bottom:0}
