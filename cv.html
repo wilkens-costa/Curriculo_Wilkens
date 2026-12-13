@@ -1,501 +1,119 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Wilkens Costa – Currículo</title>
-  <meta name="description" content="Versão para impressão do currículo de Wilkens Costa – Analista de TI."/>
-  <meta name="robots" content="noindex"/>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💼</text></svg>"/>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="assets/css2_2832c0ff631d.css" rel="stylesheet"/>
-  <link href="assets/css2_9b8bf743d4a8.css" rel="stylesheet"/>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Currículo Wilkens Costa</title>
+  <meta name="description" content="Versão para impressão do currículo de Wilkens Costa, analista de TI.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="img/gato.png" type="image/png">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --accent: #1d4ed8;
-      --text:   #111827;
-      --muted:  #6b7280;
-      --border: #e5e7eb;
-      --light:  #f9fafb;
-    }
-
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 13.5px;
-      line-height: 1.6;
-      color: var(--text);
-      background: #e8edf2;
-      -webkit-font-smoothing: antialiased;
-      padding-bottom: 6rem;
-    }
-
-    /* ── Toolbar ─────────────────────────────── */
-    .toolbar {
-      position: fixed;
-      bottom: 1.5rem;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 200;
-      display: flex;
-      align-items: center;
-      gap: .5rem;
-      background: #111827;
-      color: #fff;
-      border-radius: 99px;
-      padding: .55rem .85rem;
-      box-shadow: 0 8px 40px rgba(0,0,0,.4);
-      white-space: nowrap;
-      user-select: none;
-    }
-    .toolbar-sep {
-      width: 1px; height: 18px;
-      background: rgba(255,255,255,.18);
-      margin: 0 .1rem;
-    }
-    .btn {
-      display: inline-flex; align-items: center; gap: .4rem;
-      padding: .38rem .8rem;
-      border-radius: 99px;
-      font-size: .76rem; font-weight: 600;
-      text-decoration: none; cursor: pointer;
-      border: none; transition: all .18s;
-    }
-    .btn-ghost { background: rgba(255,255,255,.1); color: #fff; }
-    .btn-ghost:hover { background: rgba(255,255,255,.2); }
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-primary:hover { background: #1d4ed8; transform: scale(1.03); }
-    .btn-white { background: #fff; color: #111827; }
-    .btn-white:hover { background: #f0f0f0; transform: scale(1.03); }
-
-    /* ── Print Hint Modal ────────────────────── */
-    .hint-overlay {
-      display: none;
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,.55);
-      backdrop-filter: blur(4px);
-      z-index: 300;
-      align-items: center; justify-content: center;
-    }
-    .hint-overlay.show { display: flex; }
-    .hint-box {
-      background: #fff;
-      border-radius: 16px;
-      padding: 1.75rem 2rem;
-      max-width: 420px;
-      width: 90%;
-      box-shadow: 0 20px 60px rgba(0,0,0,.25);
-    }
-    .hint-title {
-      font-size: 1rem; font-weight: 700;
-      margin-bottom: .3rem;
-    }
-    .hint-sub {
-      font-size: .8rem; color: var(--muted);
-      margin-bottom: 1.1rem;
-    }
-    .hint-steps { list-style: none; display: flex; flex-direction: column; gap: .55rem; }
-    .hint-step {
-      display: flex; align-items: flex-start; gap: .7rem;
-      font-size: .82rem; color: #374151;
-    }
-    .hint-step-num {
-      flex-shrink: 0;
-      width: 22px; height: 22px;
-      border-radius: 50%;
-      background: #111827; color: #fff;
-      font-size: .68rem; font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .hint-step strong { color: var(--text); }
-    .hint-actions {
-      display: flex; gap: .5rem; margin-top: 1.2rem; justify-content: flex-end;
-    }
-    .hint-btn {
-      padding: .5rem 1.1rem; border-radius: 99px;
-      font-size: .8rem; font-weight: 600;
-      cursor: pointer; border: none; transition: all .15s;
-    }
-    .hint-btn-cancel { background: #f3f4f6; color: #374151; }
-    .hint-btn-cancel:hover { background: #e5e7eb; }
-    .hint-btn-go { background: #111827; color: #fff; }
-    .hint-btn-go:hover { background: #1f2937; }
-
-    /* ── A4 Paper ────────────────────────────── */
-    .paper {
-      width: 210mm;
-      min-height: 297mm;
-      margin: 2rem auto;
-      background: #fff;
-      box-shadow: 0 2px 50px rgba(0,0,0,.15);
-      padding: 13mm 15mm 13mm;
-    }
-
-    /* ── Header ──────────────────────────────── */
-    .cv-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 1rem;
-      padding-bottom: .85rem;
-      border-bottom: 2.5px solid var(--text);
-      margin-bottom: 1rem;
-    }
-    .cv-name {
-      font-family: 'Manrope', sans-serif;
-      font-weight: 800;
-      font-size: 2.2rem;
-      letter-spacing: -.035em;
-      line-height: 1;
-      color: var(--text);
-    }
-    .cv-title {
-      font-size: .82rem;
-      color: var(--muted);
-      margin-top: .3rem;
-      font-weight: 500;
-    }
-    .cv-contacts {
-      text-align: right;
-      font-size: .73rem;
-      color: var(--muted);
-      line-height: 1.85;
-      flex-shrink: 0;
-    }
-    .cv-contacts a { color: var(--accent); text-decoration: none; }
-
-    /* ── Section ─────────────────────────────── */
-    .cv-section { margin-bottom: .95rem; }
-    .cv-section-title {
-      font-size: .68rem;
-      font-weight: 700;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: .45rem;
-      padding-bottom: .2rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    /* ── About ───────────────────────────────── */
-    .cv-about { font-size: .84rem; color: #374151; line-height: 1.7; }
-    .cv-about + .cv-about { margin-top: .4rem; }
-    .cv-about strong { color: var(--text); font-weight: 600; }
-
-    /* ── Experience items ────────────────────── */
-    .cv-item { display: flex; gap: .85rem; margin-bottom: .7rem; }
-    .cv-item:last-child { margin-bottom: 0; }
-    .cv-item-date {
-      flex-shrink: 0; width: 5.5rem;
-      font-size: .7rem; color: var(--muted);
-      padding-top: .05rem; line-height: 1.5;
-    }
-    .cv-item-body { flex: 1; }
-    .cv-item-role    { font-weight: 700; font-size: .875rem; line-height: 1.25; }
-    .cv-item-company { font-size: .77rem; color: var(--accent); font-weight: 600; margin-bottom: .22rem; }
-    .cv-item-desc    { font-size: .79rem; color: #4b5563; line-height: 1.6; margin-top: .18rem; }
-
-    /* ── Tags ────────────────────────────────── */
-    .cv-tags { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .25rem; }
-    .cv-tag {
-      font-size: .67rem; font-weight: 500;
-      background: var(--light); border: 1px solid var(--border);
-      border-radius: 99px; padding: .08rem .5rem; color: #374151;
-    }
-
-    /* ── Skills (horizontal list per group) ──── */
-    .skills-row {
-      display: flex; gap: 1.5rem;
-    }
-    .skill-col { flex: 1; }
-    .skill-group-title {
-      font-size: .67rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: .1em;
-      color: var(--muted); margin-bottom: .3rem;
-    }
-    .skill-list { display: flex; flex-wrap: wrap; gap: .22rem; }
-
-    /* ── Certs ───────────────────────────────── */
-    .cert-item {
-      display: flex; justify-content: space-between; align-items: baseline;
-      gap: 1rem; font-size: .79rem;
-      padding: .35rem 0; border-bottom: 1px solid var(--border);
-    }
-    .cert-item:last-child { border-bottom: none; }
-    .cert-name-cv { font-weight: 600; }
-    .cert-issuer-cv { font-size: .7rem; color: var(--muted); }
-    .cert-date-cv { flex-shrink: 0; font-size: .7rem; color: var(--muted); }
-
-    /* ── Two col (skills + edu) ──────────────── */
-    .two-col { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.5rem; }
-
-    /* ── Courses ─────────────────────────────── */
-    .courses-grid {
-      display: grid; grid-template-columns: 1fr 1fr;
-      gap: .2rem 1.25rem;
-    }
-    .course-line {
-      font-size: .77rem; color: #374151;
-      padding: .1rem 0;
-      border-bottom: 1px solid #f3f4f6;
-    }
-    .course-line span { color: var(--muted); }
-
-    /* ── Footer ──────────────────────────────── */
-    .cv-footer {
-      margin-top: 1rem; padding-top: .65rem;
-      border-top: 1px solid var(--border);
-      display: flex; justify-content: space-between;
-      font-size: .67rem; color: #9ca3af;
-    }
-
-    /* ══ PRINT ══════════════════════════════════ */
-    @media print {
-      /* This @page setting suppresses browser URL/date headers
-         on Chrome when margins=none. User must also disable
-         "Headers and footers" in the print dialog. */
-      @page {
-        size: A4;
-        margin: 10mm 12mm;
-      }
-
-      body {
-        background: #fff !important;
-        padding-bottom: 0;
-        font-size: 10.5pt;
-      }
-      .toolbar,
-      .hint-overlay { display: none !important; }
-      .paper {
-        width: 100%; min-height: unset;
-        margin: 0; padding: 0; box-shadow: none;
-      }
-      a { color: var(--text) !important; text-decoration: none; }
-      .cv-contacts a { color: var(--accent) !important; }
-      .cv-item  { break-inside: avoid; }
-      .cv-section { break-inside: avoid; }
-      .two-col { break-inside: avoid; }
-    }
-
-    /* ══ MOBILE ═════════════════════════════════ */
-    @media (max-width: 700px) {
-      body { background: #fff; padding-bottom: 5.5rem; }
-      .paper { width: 100%; margin: 0; box-shadow: none; padding: 1.2rem 1rem; }
-      .cv-header { flex-direction: column; gap: .6rem; }
-      .cv-contacts { text-align: left; }
-      .two-col { grid-template-columns: 1fr; }
-      .skills-row { flex-direction: column; gap: .75rem; }
-      .courses-grid { grid-template-columns: 1fr; }
-      .cv-name { font-size: 1.7rem; }
+    @font-face{font-family:"Bricolage Grotesque";src:url("assets/3y9H6as8bTXq_nANBjzKo3IeZx8z6u_2064f7d0da5b.woff2") format("woff2");font-weight:200 800}
+    @font-face{font-family:"Geist";src:url("assets/gyByhwUxId8gMEwcGFWNOITd_79e7a99c0e70.woff2") format("woff2");font-weight:100 900}
+    @page{size:A4;margin:0}
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--tinta:#17181c;--leve:#555a63;--linha:#dcd9d3;--acento:#c8460f}
+    body{background:#ecebe8;color:var(--tinta);font:400 9.4pt/1.48 "Geist",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    a{color:inherit;text-decoration:none}
+    ul{list-style:none}
+    h1,h2,h3{font-family:"Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.015em}
+    .barra{display:flex;justify-content:center;gap:12px;padding:20px 16px 0}
+    .barra a,.barra button{font:500 15px "Geist",sans-serif;min-height:46px;display:inline-flex;align-items:center;padding:0 20px;border-radius:14px;border:2px solid var(--tinta);background:none;color:var(--tinta);cursor:pointer}
+    .barra .cheio{background:var(--tinta);color:#fff}
+    .folha{width:210mm;height:297mm;margin:20px auto;padding:14mm 16mm 12mm;background:#fff;display:flex;flex-direction:column;justify-content:space-between}
+    header{display:flex;justify-content:space-between;align-items:flex-end;gap:10mm;padding-bottom:5mm;border-bottom:1.2pt solid var(--tinta)}
+    h1{font-size:31pt;line-height:.95;font-weight:700;letter-spacing:-.03em;word-spacing:.1em}
+    header p{margin-top:2.4mm;font-size:10.6pt;color:var(--leve)}
+    header ul{text-align:right;line-height:1.55;white-space:nowrap}
+    h2{font-size:13.5pt;font-weight:700;margin-bottom:2.6mm}
+    h3{font-size:10.8pt;font-weight:600;line-height:1.3}
+    .leve{color:var(--leve)}
+    .vaga{display:grid;grid-template-columns:11mm 1fr;gap:4.5mm;align-items:start}
+    .logo{width:11mm;height:11mm;border-radius:2.8mm;display:grid;place-items:center;overflow:hidden}.logo img{width:80%;height:auto;display:block}
+    .fama{background:#5d2e67}.paolo{background:#ab4922}.izzi{background:#128ab5}.izzi img{width:100%}.livre{background:#e9ebf3}.livre img{width:76%;image-rendering:pixelated}
+    .vaga h3{display:flex;align-items:baseline}.vaga h3 time{margin-left:auto;font:400 9.4pt "Geist",Arial,sans-serif;letter-spacing:0;color:var(--leve)}
+    .vaga+.vaga{margin-top:3.4mm}
+    .vaga h3 span{font:500 9.8pt "Geist",Arial,sans-serif;letter-spacing:0;margin-left:1.5mm;color:var(--acento)}
+    .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:7mm}
+    .tres h3{margin-bottom:.8mm}
+    .tres div>*+h3{margin-top:2.8mm}
+    @media print{body{background:none}.barra{display:none}.folha{margin:0}}
+    @media screen and (max-width:820px){
+      body{background:#fff;font-size:16px}
+      .folha{width:auto;height:auto;margin:0;padding:28px 20px 48px;display:block}
+      .folha>*+*{margin-top:32px}
+      header{display:block}h1{font-size:44px}header p{font-size:17px}header ul{text-align:left;margin-top:16px;white-space:normal}
+      h2{font-size:26px;margin-bottom:12px}h3{font-size:18px}.vaga h3 span{font-size:16px}
+      .tres{grid-template-columns:1fr;gap:4px}.vaga{grid-template-columns:48px 1fr;gap:16px}.logo{width:48px;height:48px;border-radius:12px}.vaga h3{display:block}.vaga h3 span{display:block;margin:0}.vaga h3 time{display:block;margin:0 0 4px;font-size:15px}.vaga+.vaga,.tres>div+div{margin-top:22px}
     }
   </style>
 </head>
 <body>
-
-
-<!-- ── Floating Toolbar ───────────────────────── -->
-<div class="toolbar" id="toolbar">
-  <a href="index.html" class="btn btn-ghost" id="btn-back">
-    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
-    Versão Web
-  </a>
-  <div class="toolbar-sep"></div>
-  <button onclick="window.print()" class="btn btn-white" id="btn-pdf">
-    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-      <polyline points="7 10 12 15 17 10"/>
-      <line x1="12" y1="15" x2="12" y2="3"/>
-    </svg>
-    Exportar PDF
-  </button>
-</div>
-
-<!-- ── A4 Paper ───────────────────────────────── -->
-<main class="paper" id="cv-paper">
-
-  <!-- Header ──────────────────────────────────── -->
-  <header class="cv-header">
+<div class="barra"><a href="./">Voltar ao site</a><button class="cheio" type="button" onclick="print()">Imprimir ou salvar em PDF</button></div>
+<main class="folha">
+  <header>
     <div>
-      <h1 class="cv-name">Wilkens Costa</h1>
-      <p class="cv-title">Analista de TI &nbsp;·&nbsp; Infraestrutura &amp; Segurança da Informação</p>
+      <h1>Wilkens Costa</h1>
+      <p>Analista de TI, infraestrutura e segurança da informação</p>
     </div>
-    <address class="cv-contacts" style="font-style:normal;">
-      <div>Ceará, Brasil &nbsp;·&nbsp; 27 anos</div>
-      <div><a href="https://wa.me/5585986177778">(85) 98617-7778</a></div>
-      <div><a href="mailto:wilkens.costa@outlook.com">wilkens.costa@outlook.com</a></div>
-      <div><a href="https://linkedin.com/in/wilkens-costa">linkedin.com/in/wilkens-costa</a></div>
-      <div><a href="https://github.com/wilkens-costa">github.com/wilkens-costa</a></div>
-    </address>
+    <ul class="leve">
+      <li>Ceará, Brasil</li>
+      <li><a href="https://wa.me/5585986177778">(85) 98617-7778</a></li>
+      <li><a href="mailto:wilkens.costa@outlook.com">wilkens.costa@outlook.com</a></li>
+      <li><a href="https://www.linkedin.com/in/wilkens-costa/">linkedin.com/in/wilkens-costa</a></li>
+      <li><a href="https://curriculo-wilkens.vercel.app">curriculo-wilkens.vercel.app</a></li>
+    </ul>
   </header>
 
-  <!-- Perfil ──────────────────────────────────── -->
-  <section class="cv-section">
-    <h2 class="cv-section-title">Perfil Profissional</h2>
-    <p class="cv-about">
-      Analista de TI especializado em <strong>infraestrutura, redes e segurança da informação</strong>, com expertise
-      em gestão de <strong>Firewalls, Active Directory e GPOs</strong> e ambientes robustos com <strong>Windows Server</strong>.
-      Modernizando operações com <strong>Python e automações via n8n</strong> — eliminando processos manuais e gerando
-      impacto real nos negócios. Atua também como <strong>Web Developer &amp; Designer freelancer</strong>, criando produtos
-      digitais com forte foco em UX/UI, de identidade visual a plataformas SaaS completas.
-    </p>
+  <section>
+    <h2>Perfil</h2>
+    <p>Analista de TI com experiência em infraestrutura, redes e segurança da informação: firewalls, Active Directory, GPOs e Windows Server. Uso Python e n8n para automatizar processos manuais. Também trabalho como desenvolvedor web e designer freelancer desde 2022, da identidade visual ao site no ar.</p>
   </section>
 
-  <!-- Experiência ──────────────────────────────── -->
-  <section class="cv-section">
-    <h2 class="cv-section-title">Experiência Profissional</h2>
+  <section>
+    <h2>Experiência</h2>
+    <div class="vaga"><span class="logo fama"><img src="img/logo-fama.svg" alt="Grupo Fama"></span><div>
+      <h3>Fama Soluções <span>Analista de TI</span> <time>emprego atual</time></h3>
+      <p>Infraestrutura da operação de contact center, automações com Python e n8n e criação de sites, como os da Fama Soluções e da Emporio Essenza.</p></div></div>
+    <div class="vaga"><span class="logo paolo"><img src="img/logo-sanpaolo.svg" alt="San Paolo Gelato"></span><div>
+      <h3>San Paolo Gelato <span>Assistente de TI</span> <time>dez 2024 a dez 2025</time></h3>
+      <p>Suporte técnico e manutenção de equipamentos. Atendimento aos sistemas de PDV (Linx) e ERP (Athenas) para manter as lojas funcionando.</p></div></div>
+    <div class="vaga"><span class="logo izzi"><img src="img/logo-izzi.jpg" alt="Grupo Izzi"></span><div>
+      <h3>Izzi Cobrança <span>Auxiliar de TI</span> <time>nov 2024 a dez 2024</time></h3>
+      <p>Segurança da informação, administração de firewall, telecom e redes. Gestão do Active Directory e das GPOs.</p></div></div>
+    <div class="vaga"><span class="logo izzi"><img src="img/logo-izzi.jpg" alt="Grupo Izzi"></span><div>
+      <h3>Izzi Cobrança <span>Estagiário de TI</span> <time>jun 2023 a nov 2024</time></h3>
+      <p>Suporte aos usuários, helpdesk e manutenção das estações de trabalho.</p></div></div>
+    <div class="vaga"><span class="logo livre"><img src="img/web.webp" alt=""></span><div>
+      <h3>Freelancer <span>Desenvolvedor web e designer</span> <time>desde 2022</time></h3>
+      <p>Identidade visual, UX/UI e desenvolvimento de sites e plataformas. Projetos recentes: Dra. Luzia Rayane e DGA Imobiliária.</p></div></div>
+  </section>
 
-    <div class="cv-item">
-      <div class="cv-item-date">Dez 2024<br/>Dez 2025</div>
-      <div class="cv-item-body">
-        <p class="cv-item-role">Assistente em T.I.</p>
-        <p class="cv-item-company">San Paolo Gelato</p>
-        <div class="cv-tags">
-          <span class="cv-tag">PDV (Linx)</span><span class="cv-tag">ERP (Athenas)</span>
-          <span class="cv-tag">Helpdesk</span><span class="cv-tag">Manutenção</span>
-        </div>
-        <p class="cv-item-desc">Suporte técnico e manutenção de equipamentos. Atendimento para sistemas de PDV (Linx) e ERP (Athenas), garantindo continuidade do ambiente de varejo.</p>
-      </div>
-    </div>
-
-    <div class="cv-item">
-      <div class="cv-item-date">Nov 2024<br/>Dez 2024</div>
-      <div class="cv-item-body">
-        <p class="cv-item-role">Auxiliar em T.I.</p>
-        <p class="cv-item-company">Izzi Cobrança</p>
-        <div class="cv-tags">
-          <span class="cv-tag">Firewall</span><span class="cv-tag">Active Directory</span>
-          <span class="cv-tag">GPO</span><span class="cv-tag">Redes</span>
-          <span class="cv-tag">Segurança da Informação</span><span class="cv-tag">Telecom</span>
-        </div>
-        <p class="cv-item-desc">Gestão da Segurança da Informação, administração de Firewall e Infraestrutura de Redes. Gerenciamento de Active Directory e GPOs para conformidade corporativa.</p>
-      </div>
-    </div>
-
-    <div class="cv-item">
-      <div class="cv-item-date">Jun 2023<br/>Nov 2024</div>
-      <div class="cv-item-body">
-        <p class="cv-item-role">Estagiário em T.I.</p>
-        <p class="cv-item-company">Izzi Cobrança</p>
-        <div class="cv-tags">
-          <span class="cv-tag">Suporte Técnico</span><span class="cv-tag">Manutenção de Estações</span>
-          <span class="cv-tag">Helpdesk</span>
-        </div>
-        <p class="cv-item-desc">Suporte inicial e manutenção de estações de trabalho — base prática que originou a especialização em infraestrutura e segurança.</p>
-      </div>
-    </div>
-
-    <div class="cv-item">
-      <div class="cv-item-date">2022<br/>Presente</div>
-      <div class="cv-item-body">
-        <p class="cv-item-role">Web Developer &amp; Designer</p>
-        <p class="cv-item-company">Freelancer · Projetos Próprios &amp; Clientes</p>
-        <div class="cv-tags">
-          <span class="cv-tag">UX/UI Design</span><span class="cv-tag">Identidade Visual</span>
-          <span class="cv-tag">Photoshop</span><span class="cv-tag">WordPress</span>
-          <span class="cv-tag">Vibe Coding</span>
-        </div>
-        <p class="cv-item-desc">Desenvolvimento de produtos digitais do zero — identidade visual, design de interfaces e plataformas SaaS completas com impacto real.</p>
-      </div>
+  <section>
+    <h2>Habilidades</h2>
+    <div class="tres">
+      <div><h3>Infraestrutura e segurança</h3><p class="leve">Windows Server, Active Directory, GPO, firewalls, redes, telecom, Bitdefender, Kaspersky, PDV Linx, ERP Athenas</p></div>
+      <div><h3>Automação e IA</h3><p class="leve">Python, n8n, SQL, Streamlit, LangChain, engenharia de prompts</p></div>
+      <div><h3>Web e design</h3><p class="leve">UX/UI, Figma, Photoshop, WordPress, Astro, Next.js, inglês técnico</p></div>
     </div>
   </section>
 
-  <!-- Stack & Educação (2 cols) ────────────────── -->
-  <div class="two-col">
-
-    <section class="cv-section">
-      <h2 class="cv-section-title">Stack &amp; Habilidades</h2>
-      <div class="skills-row">
-        <div class="skill-col">
-          <p class="skill-group-title">Infra &amp; Segurança</p>
-          <div class="skill-list">
-            <span class="cv-tag">Firewall</span><span class="cv-tag">Active Directory</span>
-            <span class="cv-tag">GPO</span><span class="cv-tag">Windows Server</span>
-            <span class="cv-tag">BitDefender</span><span class="cv-tag">Kaspersky</span>
-            <span class="cv-tag">Telecom</span>
-          </div>
-        </div>
-        <div class="skill-col">
-          <p class="skill-group-title">Automação &amp; IA</p>
-          <div class="skill-list">
-            <span class="cv-tag">n8n</span><span class="cv-tag">Python</span>
-            <span class="cv-tag">Streamlit</span><span class="cv-tag">LangChain</span>
-            <span class="cv-tag">Eng. de Prompts</span><span class="cv-tag">SQL</span>
-          </div>
-          <p class="skill-group-title" style="margin-top:.5rem;">Design &amp; Web</p>
-          <div class="skill-list">
-            <span class="cv-tag">UX/UI Design</span><span class="cv-tag">Photoshop</span>
-            <span class="cv-tag">WordPress</span><span class="cv-tag">ERP &amp; PDV</span>
-            <span class="cv-tag">Inglês Técnico</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="cv-section">
-      <h2 class="cv-section-title">Formação Acadêmica</h2>
-      <div class="cv-item" style="margin-bottom:.55rem;">
-        <div class="cv-item-date" style="color:#1d4ed8;">Em andamento</div>
-        <div class="cv-item-body">
-          <p class="cv-item-role" style="font-size:.84rem;">Análise e Desenvolvimento de Sistemas</p>
-          <p class="cv-item-company">Unifametro · Início: 2022</p>
-        </div>
-      </div>
-      <div class="cv-item">
-        <div class="cv-item-date">Conclusão 2016</div>
-        <div class="cv-item-body">
-          <p class="cv-item-role" style="font-size:.84rem;">Ensino Médio Completo</p>
-          <p class="cv-item-company">Colégio 21 Educar</p>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- Certificações ────────────────────────────── -->
-  <section class="cv-section">
-    <h2 class="cv-section-title">Certificações</h2>
-    <div class="cert-item">
+  <section>
+    <h2>Formação</h2>
+    <div class="tres">
       <div>
-        <p class="cert-name-cv">Boas Práticas de Cibersegurança (Cybersecurity Awareness)</p>
-        <p class="cert-issuer-cv">IBSEC – Instituto Brasileiro de Cibersegurança · IC-SEC-1780 · ISO 17024</p>
+        <h3>Análise e Desenvolvimento de Sistemas</h3><p class="leve">Unifametro, em andamento desde 2022</p>
+        <h3>Ensino médio</h3><p class="leve">Colégio 21 Educar, 2016</p>
       </div>
-      <span class="cert-date-cv">Nov/2024 · Válida até Nov/2027</span>
-    </div>
-    <div class="cert-item">
       <div>
-        <p class="cert-name-cv">Dominando Automações com n8n</p>
-        <p class="cert-issuer-cv">Asimov Academy · bcadce45-5b1c-41fb-ac4a-d49b7837ba25</p>
+        <h3>Boas Práticas de Cibersegurança</h3><p class="leve">Certificação IBSEC, nov 2024, válida até nov 2027</p>
+        <h3>Dominando Automações com n8n</h3><p class="leve">Asimov Academy, set 2025</p>
       </div>
-      <span class="cert-date-cv">Set/2025 · 4h</span>
+      <div>
+        <h3>Cursos</h3><p class="leve">Asimov Academy: LangChain 1.0, Streamlit, Python para Empresas, Engenharia de Prompts.<br>Alura: Front-end e Back-end, Python, WordPress com Elementor.</p>
+      </div>
     </div>
   </section>
-
-  <!-- Cursos Complementares ────────────────────── -->
-  <section class="cv-section">
-    <h2 class="cv-section-title">Cursos Complementares</h2>
-    <div class="courses-grid">
-      <p class="course-line">LangChain 1.0 – Agentes e RAG com Python <span>· Asimov Academy</span></p>
-      <p class="course-line">Python: Avançando na Linguagem <span>· Alura</span></p>
-      <p class="course-line">Streamlit – Data Apps com Python <span>· Asimov Academy</span></p>
-      <p class="course-line">WordPress: Sites com Elementor <span>· Alura</span></p>
-      <p class="course-line">Python para Empresas <span>· Asimov Academy</span></p>
-      <p class="course-line">Front-end / Back-end <span>· Alura</span></p>
-      <p class="course-line">Engenharia de Prompts <span>· Asimov Academy</span></p>
-    </div>
-  </section>
-
-  <!-- Footer ───────────────────────────────────── -->
-  <footer class="cv-footer">
-    <span>Wilkens Costa &nbsp;·&nbsp; wilkens.costa@outlook.com &nbsp;·&nbsp; (85) 98617-7778</span>
-    <span>Atualizado em março de 2026</span>
-  </footer>
-
 </main>
-
-<script>
-  // Exportar PDF direto
-</script>
-
 </body>
 </html>

@@ -1,59 +1,26 @@
-# Wilkens Costa — Currículo Profissional
+# Currículo de Wilkens Costa
 
-Currículo web interativo de **José Wilkens da Costa Pereira Filho** — Analista de TI especializado em Infraestrutura, Redes e Segurança da Informação.
+Meu currículo online: **[curriculo-wilkens.vercel.app](https://curriculo-wilkens.vercel.app)**
 
-🔗 **[Ver online](https://curriculo-wilkens.vercel.app/)**
+![Página inicial do currículo](img/capa.png)
 
----
+É um site em HTML, CSS e JavaScript puros, sem dependências.
 
-## ✨ Funcionalidades
+- Os blocos da automação na abertura podem ser arrastados, e os fios acompanham.
+- A caneca no topo vai esvaziando conforme a página rola.
+- O gato aceita carinho: clique nele.
+- Tema claro e escuro, e animações desligadas para quem prefere menos movimento.
 
-- Design **mobile-first** responsivo
-- Modo **glassmorphism** com fundo suave
-- **Animações** de entrada ao scroll (IntersectionObserver)
-- Botão flutuante de **WhatsApp** no mobile
-- Chips de contato com links diretos (WhatsApp, LinkedIn, GitHub, Instagram)
-- **Print-friendly** — styles otimizados para impressão
-- **SEO** e **Open Graph** configurados
+## Arquivos
 
-## 🗂️ Estrutura do Projeto
-
-```
-├── index.html          # Currículo principal
-├── css/
-│   └── style.css       # Estilos completos (mobile-first + print)
-├── js/
-│   └── main.js         # Animações de scroll + Lucide icons
-├── assets/             # Fontes, ícones e imagem de fundo (offline)
-├── templates/          # Referências (design system, versão anterior)
-└── README.md
-```
-
-## 🚀 Deploy
-
-Este projeto é um site estático puro (HTML + CSS + JS). Compatível com:
-
-- **GitHub Pages** — basta ativar nas Settings do repositório
-- **Netlify** — arrastar a pasta ou conectar ao GitHub
-- **Vercel** — `npx vercel` na raiz
-
-## 🛠️ Stack
-
-| Tecnologia | Uso |
+| Arquivo | O que é |
 |---|---|
-| HTML5 semântico | Estrutura e acessibilidade |
-| CSS3 (Vanilla) | Layout mobile-first, glassmorphism, print |
-| JavaScript (Vanilla) | Animações de scroll, Lucide icons |
-| Google Fonts (local) | Inter, Manrope — carregadas offline via `/assets` |
-| Lucide Icons | Ícones SVG leves |
+| `index.html` | O site |
+| `cv.html` | A versão de uma página A4, para imprimir |
+| `Curriculo-Wilkens-Costa.pdf` | O PDF do botão de baixar, gerado a partir do `cv.html` |
+| `css/style.css` e `js/main.js` | Visual e interações |
+| `img/` | Pixel art, logos e capturas dos projetos |
+| `assets/` | Fontes |
+| `templates/` | Versões antigas, guardadas como referência |
 
-## 📬 Contato
-
-- **WhatsApp:** [(85) 98617-7778](https://wa.me/5585986177778)
-- **Email:** [wilkens.costa@outlook.com](mailto:wilkens.costa@outlook.com)
-- **LinkedIn:** [linkedin.com/in/wilkens-costa](https://linkedin.com/in/wilkens-costa)
-- **GitHub:** [github.com/wilkens-costa](https://github.com/wilkens-costa)
-
----
-
-*Atualizado em março de 2026*
+Ao mudar uma informação, atualize o `index.html` e o `cv.html`, abra o `cv.html` no navegador e salve o PDF de novo.
