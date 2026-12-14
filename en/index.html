@@ -24,7 +24,7 @@
   <link rel="icon" href="../img/gato.png" type="image/png">
   <link rel="preload" href="../assets/3y9H6as8bTXq_nANBjzKo3IeZx8z6u_2064f7d0da5b.woff2" as="font" type="font/woff2" crossorigin>
   <script>(function(){var r=document.documentElement;r.classList.add('so');try{var t=localStorage.getItem('tema');if(t)r.dataset.tema=t;if(!sessionStorage.getItem('ligado')&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('partindo')}catch(e){}})()</script>
-  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/style.css?v=8a176091">
 </head>
 <body>
 <a class="pular" href="#sobre">Skip to content</a>
@@ -41,6 +41,7 @@
     <a class="icone" href="#curriculo"><img class="pixel" src="../img/i-pdf.webp" width="56" height="44" alt=""><span>Resume.pdf</span></a>
     <a class="icone" href="#terminal"><img class="pixel" src="../img/i-terminal.webp" width="56" height="44" alt=""><span>Terminal</span></a>
     <a class="icone" href="#musica"><img class="pixel" src="../img/i-musica.webp" width="56" height="44" alt=""><span>Music</span></a>
+    <a class="icone" href="#jogo"><img class="pixel" src="../img/i-jogo.webp" width="56" height="44" alt=""><span>Bug Hunt</span></a>
   </nav>
 
   <section class="janela" id="sobre" aria-labelledby="t-sobre" data-l="1120" data-a="680" tabindex="-1">
@@ -253,8 +254,24 @@
         <li><button type="button">Fresh coffee</button></li>
         <li><button type="button">Automatic routine</button></li>
         <li><button type="button">Late night at the terminal</button></li>
+        <li><button type="button">Friday deploy</button></li>
+        <li><button type="button">Rain on the roof</button></li>
+        <li><button type="button">Cat on the keyboard</button></li>
       </ol>
       <p class="usa">8-bit music, generated on the spot by the site itself.</p>
+    </div>
+  </section>
+  <section class="janela" id="jogo" aria-labelledby="t-jogo" data-l="520" data-a="auto" tabindex="-1">
+    <header class="barra"><img src="../img/i-jogo.webp" width="28" height="22" alt=""><h2 id="t-jogo">Bug Hunt</h2></header>
+    <div class="corpo jogo">
+      <div class="placar">
+        <p><span>Bugs</span><strong class="pontos">0</strong></p>
+        <p><span>Time</span><strong class="tempo">30</strong></p>
+        <p><span>Best</span><strong class="recorde">0</strong></p>
+      </div>
+      <div class="campo"></div>
+      <p class="recado" aria-live="polite">Click the bugs before they run away. Not the cat: it is just passing by.</p>
+      <div class="acoes"><button class="botao cheio jogar" type="button">Play</button></div>
     </div>
   </section>
 </main>
@@ -277,9 +294,19 @@
     <button class="tema" type="button" aria-label="Switch between light and dark theme">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="t" cx="12" cy="12" r="9"/><path class="f" d="M12 3A9 9 0 0 1 12 21z"/></svg>
     </button>
-    <time class="relogio"></time>
+    <button class="hora" type="button" aria-label="Open the calendar" aria-expanded="false"><time class="relogio"></time></button>
   </div>
 </footer>
+
+<div class="agenda" hidden></div>
+<ul class="contexto" hidden>
+  <li><button type="button" data-fazer="organizar">Arrange windows</button></li>
+  <li><button type="button" data-fazer="fechar">Close all windows</button></li>
+  <li class="risco"><button type="button" data-fazer="tema">Switch light and dark</button></li>
+  <li><button type="button" data-fazer="som">Turn sound on or off</button></li>
+  <li class="risco"><button type="button" data-fazer="terminal">Open the terminal</button></li>
+  <li><button type="button" data-fazer="gato">Call the cat</button></li>
+</ul>
 
 <div class="menu" id="menu" aria-label="Menu">
   <div class="perfil"><i class="rosto"></i><p><strong>Wilkens Costa</strong><span>IT Analyst</span></p></div>
@@ -309,6 +336,6 @@
     <button class="botao cheio entrar" type="button">Sign in</button>
   </div>
 </div>
-<script src="../js/main.js" defer></script>
+<script src="../js/main.js?v=8a176091" defer></script>
 </body>
 </html>

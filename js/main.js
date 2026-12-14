@@ -256,6 +256,12 @@ const fechar = (j) => { if (fone.matches && j.id === 'sobre') return; som.tocar(
 const minimizar = (j) => { som.tocar('minimizar'); sair(j, { add: ['min'], remove: [] }); };
 const maximizar = (j) => { som.tocar(j.classList.toggle('max') ? 'maximizar' : 'minimizar'); focar(j); };
 
+// sombra que mostra onde a janela vai encaixar quando é arrastada até uma borda
+const fantasma = document.createElement('div');
+fantasma.className = 'fantasma';
+fantasma.hidden = true;
+mesa.append(fantasma);
+
 for (const j of janelas) {
   const barra = j.querySelector('.barra');
   j.setAttribute('role', 'dialog');
@@ -278,7 +284,7 @@ for (const j of janelas) {
   barra.addEventListener('dblclick', (e) => { if (!e.target.closest('button') && !fone.matches) maximizar(j); });
 
   // arrastar pela barra de título e redimensionar pela alça do canto
-  const arrastar = (alvo, mover) => {
+  const arrastar = (alvo, mover, aoSoltar) => {
     let inicio = null;
     alvo.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button') || fone.matches || j.classList.contains('max') || e.button) return;
@@ -286,14 +292,36 @@ for (const j of janelas) {
       alvo.setPointerCapture(e.pointerId);
       e.preventDefault();
     });
-    alvo.addEventListener('pointermove', (e) => { if (inicio) mover(inicio, e.clientX - inicio.x, e.clientY - inicio.y); });
-    const solta = () => { inicio = null; };
+    alvo.addEventListener('pointermove', (e) => { if (inicio) mover(inicio, e.clientX - inicio.x, e.clientY - inicio.y, e); });
+    const solta = () => { if (inicio) aoSoltar?.(inicio); inicio = null; };
     alvo.addEventListener('pointerup', solta);
     alvo.addEventListener('pointercancel', solta);
   };
-  arrastar(barra, (i, dx, dy) => {
+  arrastar(barra, (i, dx, dy, e) => {
+    if (!i.mexeu && Math.hypot(dx, dy) < 4) return;
+    i.mexeu = true;
+    if (j.dataset.antes) {
+      // janela encaixada volta ao tamanho que tinha, presa ao ponteiro
+      const [w, h] = j.dataset.antes.split(',').map(Number);
+      delete j.dataset.antes;
+      Object.assign(j.style, { width: `${w}px`, height: `${h}px` });
+      Object.assign(i, { w, h, l: e.clientX - w / 2 - dx, t: 0 - dy + Math.max(0, e.clientY - 20) });
+    }
     j.style.left = `${limitar(i.l + dx, 120 - i.w, mesa.clientWidth - 120)}px`;
     j.style.top = `${limitar(i.t + dy, 0, mesa.clientHeight - 44)}px`;
+    // encostar o ponteiro numa borda mostra onde a janela vai encaixar
+    i.lado = e.clientX <= 6 ? 'esq' : e.clientX >= innerWidth - 7 ? 'dir' : e.clientY <= 4 ? 'cima' : '';
+    fantasma.dataset.lado = i.lado;
+    fantasma.hidden = !i.lado;
+    fantasma.style.zIndex = pilha + 1;
+  }, (i) => {
+    fantasma.hidden = true;
+    if (!i.lado) return;
+    if (i.lado === 'cima') return maximizar(j);
+    j.dataset.antes = `${i.w},${i.h}`;
+    const meio = Math.round(mesa.clientWidth / 2);
+    Object.assign(j.style, { left: `${i.lado === 'esq' ? 0 : meio}px`, top: '0px', width: `${meio}px`, height: `${mesa.clientHeight}px` });
+    som.tocar('maximizar');
   });
   arrastar(alca, (i, dx, dy) => {
     j.style.width = `${limitar(i.w + dx, 320, mesa.clientWidth - i.l)}px`;
@@ -313,6 +341,7 @@ addEventListener('resize', () => janelas.filter((j) => j.classList.contains('abe
 addEventListener('hashchange', () => { if (porId(location.hash.slice(1))) abrir(location.hash.slice(1)); });
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || raiz.classList.contains('partindo')) return;
+  if (fecharFlutuantes()) return;
   if (menu.classList.contains('on')) return fecharMenu(true);
   const j = document.querySelector('.janela.ativa');
   if (j && visivel(j)) fechar(j);
@@ -385,7 +414,8 @@ document.querySelector('.desligar').addEventListener('click', () => {
   som.semSom(() => fecharMenu());
   som.tocar('desligar');
   musica.parar();
-  janelas.forEach((j) => { j.classList.remove('aberta', 'min', 'max', 'ativa'); j.removeAttribute('style'); });
+  fecharFlutuantes();
+  janelas.forEach((j) => { j.classList.remove('aberta', 'min', 'max', 'ativa'); j.removeAttribute('style'); delete j.dataset.antes; });
   abertasAgora = 0;
   desenharBarra();
   telaDeEntrada(true);
@@ -419,17 +449,50 @@ function fazerCarinho(x, y) {
   const p = passeio.getBoundingClientRect();
   const g = gato.getBoundingClientRect();
   coracoes(passeio, (x ?? g.left + g.width * 0.7) - p.left, (y ?? g.top + g.height * 0.3) - p.top);
+  const dormia = gato.classList.contains('dormindo');
+  acordar();
   gato.classList.add('feliz');
   som.tocar('miau');
   gato.querySelector('.balao')?.remove();
   const balao = document.createElement('b');
   balao.className = 'balao';
-  balao.textContent = falas[carinhos++ % falas.length];
+  balao.textContent = dormia ? (en ? 'huh? meow…' : 'hã? miau…') : falas[carinhos++ % falas.length];
   gato.append(balao);
   clearTimeout(depoisDoCarinho);
   depoisDoCarinho = setTimeout(() => { balao.remove(); gato.classList.remove('feliz'); }, 2400);
 }
 gato.addEventListener('click', (e) => fazerCarinho(e.clientX, e.clientY));
+// Sem ninguém mexer em nada por um tempo, o gato para e cochila; um clique nele acorda
+const zzz = document.createElement('b');
+zzz.className = 'zzz';
+zzz.innerHTML = '<i>z</i><i>z</i><i>z</i>';
+let sono, soneca;
+let ultimoSinal = 0;
+function acordar() {
+  clearTimeout(soneca);
+  gato.classList.remove('dormindo');
+  zzz.remove();
+  vigiar();
+}
+function vigiar() {
+  clearTimeout(sono);
+  if (calmo.matches) return;
+  sono = setTimeout(() => {
+    if (document.hidden || gato.classList.contains('feliz') || raiz.classList.contains('partindo')) return vigiar();
+    gato.classList.add('dormindo');
+    gato.append(zzz);
+    soneca = setTimeout(acordar, 40000);
+  }, 45000);
+}
+for (const tipo of ['pointerdown', 'keydown', 'pointermove', 'wheel']) {
+  addEventListener(tipo, () => {
+    // mexer no site adia o cochilo, mas não acorda o gato que já dormiu
+    if (Date.now() - ultimoSinal < 2000) return;
+    ultimoSinal = Date.now();
+    if (!gato.classList.contains('dormindo')) vigiar();
+  }, { passive: true });
+}
+vigiar();
 
 // ===== Os blocos da automação podem ser arrastados, e os fios acompanham =====
 const liga = ([x1, y1], [x2, y2]) => {
@@ -517,20 +580,20 @@ for (const svg of document.querySelectorAll('.ligacao')) {
   };
   const M = en ? {
     ola: ['gatOS 1.0, Wilkens\'s terminal.', 'Type "help" and press Enter.'],
-    ajuda: 'Commands:\n  about        who I am, in a few lines\n  experience   open my work history\n  projects     open the websites I built\n  skills       open what I work with\n  education    open degrees and courses\n  contact      open the ways to reach me\n  resume       download the PDF\n  run          fire the automation\n  music        play the playlist (stop to pause)\n  coffee       brew a fresh one\n  cat          call the cat\n  theme        switch light and dark\n  clear        clean the screen\n  exit         close the terminal',
+    ajuda: 'Commands:\n  about        who I am, in a few lines\n  experience   open my work history\n  projects     open the websites I built\n  skills       open what I work with\n  education    open degrees and courses\n  contact      open the ways to reach me\n  resume       download the PDF\n  run          fire the automation\n  music        play the playlist (stop to pause)\n  game         open Bug Hunt\n  date         what day is it\n  coffee       brew a fresh one\n  cat          call the cat\n  theme        switch light and dark\n  clear        clean the screen\n  exit         close the terminal',
     ficha: [['Role', 'IT Analyst at Fama Soluções'], ['Where', 'Ceará, Brazil'], ['Focus', 'infrastructure, networks, security and automation'], ['Stack', 'Windows Server, Linux, Sophos, Zabbix, Python, n8n'], ['Since', '2023 in IT, building websites since 2022']],
     abrindo: (n) => `Opening ${n}…`, musica: 'Playing the playlist. Type "stop" to pause.', parou: 'Music paused.', baixando: 'Downloading the resume in PDF…', tema: 'Theme switched.',
     cafe: '   ( (\n    ) )\n  ........\n  |      |]\n  \\      /\n   `----\'\nFresh coffee. Back to work.', gato: 'Meow. (the cat is the one walking along the taskbar, click it)',
     rodar: ['[trigger] fired', '[script]  running…', '[routine] done. Look at the laptop in "About me".'], nada: (c) => `command not found: ${c}. Type "help".`, tchau: 'See you.',
   } : {
     ola: ['gatOS 1.0, terminal do Wilkens.', 'Digite "ajuda" e aperte Enter.'],
-    ajuda: 'Comandos:\n  sobre        quem sou eu, em poucas linhas\n  experiencia  abre por onde passei\n  projetos     abre os sites que fiz\n  habilidades  abre com o que trabalho\n  formacao     abre cursos e certificados\n  contato      abre as formas de falar comigo\n  curriculo    baixa o PDF\n  rodar        dispara a automação\n  musica       toca a playlist (parar para pausar)\n  cafe         passa um café novo\n  gato         chama o gato\n  tema         troca claro e escuro\n  limpar       limpa a tela\n  sair         fecha o terminal',
+    ajuda: 'Comandos:\n  sobre        quem sou eu, em poucas linhas\n  experiencia  abre por onde passei\n  projetos     abre os sites que fiz\n  habilidades  abre com o que trabalho\n  formacao     abre cursos e certificados\n  contato      abre as formas de falar comigo\n  curriculo    baixa o PDF\n  rodar        dispara a automação\n  musica       toca a playlist (parar para pausar)\n  jogo         abre o Caça-bugs\n  data         que dia é hoje\n  cafe         passa um café novo\n  gato         chama o gato\n  tema         troca claro e escuro\n  limpar       limpa a tela\n  sair         fecha o terminal',
     ficha: [['Cargo', 'Analista de TI na Fama Soluções'], ['Onde', 'Ceará, Brasil'], ['Foco', 'infraestrutura, redes, segurança e automação'], ['Usa', 'Windows Server, Linux, Sophos, Zabbix, Python, n8n'], ['Desde', '2023 na TI, fazendo sites desde 2022']],
     abrindo: (n) => `Abrindo ${n}…`, musica: 'Tocando a playlist. Digite "parar" para pausar.', parou: 'Música pausada.', baixando: 'Baixando o currículo em PDF…', tema: 'Tema trocado.',
     cafe: '   ( (\n    ) )\n  ........\n  |      |]\n  \\      /\n   `----\'\nCafé passado. De volta ao trabalho.', gato: 'Miau. (o gato é aquele passeando em cima da barra de tarefas, clique nele)',
     rodar: ['[gatilho] disparou', '[script]  executando…', '[rotina]  feito. Olhe o notebook em "Sobre mim".'], nada: (c) => `comando não encontrado: ${c}. Digite "ajuda".`, tchau: 'Até mais.',
   };
-  const janelaDe = { sobre: 'sobre', about: 'sobre', experiencia: 'experiencia', experience: 'experiencia', projetos: 'projetos', projects: 'projetos', habilidades: 'habilidades', skills: 'habilidades', formacao: 'formacao', education: 'formacao', contato: 'contato', contact: 'contato' };  // música tem comando próprio, porque já sai tocando
+  const janelaDe = { sobre: 'sobre', about: 'sobre', experiencia: 'experiencia', experience: 'experiencia', projetos: 'projetos', projects: 'projetos', habilidades: 'habilidades', skills: 'habilidades', formacao: 'formacao', education: 'formacao', contato: 'contato', contact: 'contato', jogo: 'jogo', jogar: 'jogo', game: 'jogo' };  // música tem comando próprio, porque já sai tocando
   const gatinho = [' /\\_/\\', '( o.o )', ' > ^ <'];
   const sobreMim = () => {
     if (tela.clientWidth < 620) return [...gatinho, 'wilkens@gatos', '', ...M.ficha.map(([k, v]) => `${k}: ${v}`)].join('\n');
@@ -544,6 +607,7 @@ for (const svg of document.querySelectorAll('.ligacao')) {
     if (['ajuda', 'help', '?', 'ls'].includes(c)) dizer(M.ajuda);
     else if (c === 'sobre' || c === 'about' || c === 'whoami' || c === 'neofetch') dizer(sobreMim(), 'cor');
     else if (['musica', 'music', 'tocar', 'play'].includes(c)) { dizer(M.musica, 'ok'); abrir('musica', false); focar(janela, false); musica.tocar(); }
+    else if (['data', 'date', 'hoje', 'today', 'calendario', 'calendar'].includes(c)) dizer(new Date().toLocaleDateString(lingua, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), 'cor');
     else if (['parar', 'stop', 'pause'].includes(c)) { musica.parar(); dizer(M.parou); }
     else if (janelaDe[c]) { dizer(M.abrindo(porId(janelaDe[c]).querySelector('h2').textContent), 'ok'); setTimeout(() => abrir(janelaDe[c]), 350); }
     else if (['curriculo', 'resume', 'cv', 'pdf'].includes(c)) { dizer(M.baixando, 'ok'); porId('curriculo').querySelector('a[download]').click(); }
@@ -607,8 +671,20 @@ for (const svg of document.querySelectorAll('.ligacao')) {
       arp: [0, -1, -1, 1, -1, -1, 2, -1, 3, -1, -1, 2, -1, -1, 1, -1], bumbo: [0], prato: [8], solo: 'triangle',
       melodia: [[77, 0, 0, 81, 0, 0, 76, 0], [74, 0, 0, 77, 0, 81, 0, 0], [70, 0, 74, 0, 79, 0, 77, 0], [76, 0, 0, 73, 0, 0, 69, 0],
         [81, 0, 0, 77, 0, 74, 0, 0], [82, 0, 81, 0, 77, 0, 74, 0], [79, 0, 0, 82, 0, 81, 79, 0], [76, 0, 0, 0, 73, 0, 0, 0]] },
+    { bpm: 126, acordes: [[43, [59, 62, 67]], [40, [59, 64, 67]], [48, [60, 64, 67]], [50, [57, 62, 66]]],
+      arp: [0, -1, 1, 2, -1, 1, 0, -1, 2, -1, 1, 2, -1, 1, 0, -1], bumbo: [0, 6, 8, 14], prato: [4, 12], solo: 'square',
+      melodia: [[74, 0, 79, 0, 83, 0, 79, 74], [76, 0, 79, 0, 76, 0, 71, 0], [72, 76, 79, 0, 84, 0, 79, 0], [78, 0, 81, 0, 78, 74, 0, 0],
+        [79, 0, 83, 79, 0, 74, 79, 0], [76, 0, 71, 0, 76, 79, 83, 0], [84, 0, 79, 0, 76, 0, 72, 76], [74, 0, 78, 0, 81, 0, 0, 0]] },
+    { bpm: 76, acordes: [[41, [57, 60, 65]], [50, [57, 62, 65]], [46, [58, 62, 65]], [48, [55, 60, 64]]],
+      arp: [0, -1, 1, -1, 2, -1, 1, -1, 0, -1, 1, -1, 2, -1, 1, -1], bumbo: [0, 10], prato: [4, 12], solo: 'triangle',
+      melodia: [[72, 0, 77, 0, 81, 0, 77, 0], [74, 0, 0, 77, 0, 74, 0, 69], [70, 0, 74, 0, 77, 0, 74, 70], [72, 0, 76, 0, 79, 0, 0, 0],
+        [81, 0, 79, 77, 0, 72, 0, 0], [77, 0, 74, 0, 69, 0, 74, 0], [74, 0, 77, 0, 82, 0, 81, 77], [76, 0, 0, 72, 0, 0, 0, 0]] },
+    { bpm: 104, acordes: [[50, [57, 62, 66]], [47, [59, 62, 66]], [43, [59, 62, 67]], [45, [57, 61, 64]]],
+      arp: [0, -1, 2, -1, 1, -1, 2, -1, 0, -1, 2, -1, 1, -1, 2, -1], bumbo: [0, 8, 10], prato: [4, 12, 14], solo: 'square',
+      melodia: [[74, 78, 81, 0, 78, 74, 0, 69], [71, 74, 78, 0, 74, 71, 0, 0], [79, 0, 83, 79, 0, 74, 71, 0], [73, 76, 81, 0, 85, 0, 81, 0],
+        [86, 0, 81, 78, 0, 74, 78, 0], [83, 0, 78, 0, 74, 0, 78, 83], [79, 83, 0, 79, 74, 0, 71, 74], [76, 0, 73, 0, 69, 0, 0, 0]] },
   ];
-  const VOLTAS = 2;            // cada faixa toca duas vezes e passa para a próxima
+  const VOLTAS = 3;            // cada faixa dá três voltas (a primeira sem bateria, a última mais aguda) e passa para a próxima
   let atual = 0;
   let ligada = false;
   let grupo, medidor, relogio, proximo, passo, quadro;
@@ -617,6 +693,8 @@ for (const svg of document.querySelectorAll('.ligacao')) {
     const ctx = som.motor();
     const f = FAIXAS[atual];
     const dura = 60 / f.bpm / 4;                       // um passo = um quarto de tempo
+    // se o navegador travou por um instante, retoma daqui em vez de despejar as notas atrasadas de uma vez
+    if (proximo < ctx.currentTime) proximo = ctx.currentTime + 0.05;
     while (proximo < ctx.currentTime + 1.4) {          // folga grande: continua tocando com a aba em segundo plano
       const total = f.melodia.length * 16;
       if (passo >= total * VOLTAS) { trocarFaixa(atual + 1, proximo); return; }
@@ -625,16 +703,16 @@ for (const svg of document.querySelectorAll('.ligacao')) {
       const volta = Math.floor(passo / total);
       const [baixo, acorde] = f.acordes[compasso % f.acordes.length];
       const t = proximo;
-      if (p % 8 === 0) som.tom(grupo, baixo - (p ? 0 : 12), t, dura * 7, 'triangle', 0.2);
-      if (f.arp[p] >= 0) som.tom(grupo, acorde[f.arp[p] % acorde.length] + (volta ? 12 : 0), t, dura * 1.8, 'square', 0.028);
+      if (p % 8 === 0) som.tom(grupo, baixo, t, dura * 7, 'triangle', 0.2);
+      if (f.arp[p] >= 0) som.tom(grupo, acorde[f.arp[p] % acorde.length] + (volta === 2 ? 12 : 0), t, dura * 1.8, 'square', 0.028);
       const m = p % 2 === 0 ? f.melodia[compasso][p / 2] : 0;
       if (m) {
         let segura = 2;                                // a nota dura até a próxima nota da melodia
         while (p / 2 + segura / 2 < 8 && !f.melodia[compasso][p / 2 + segura / 2] && segura < 8) segura += 2;
         som.tom(grupo, m, t, dura * segura * 0.95, f.solo, f.solo === 'square' ? 0.05 : 0.13);
       }
-      if (f.bumbo.includes(p)) som.tom(grupo, 36, t, 0.14, 'sine', 0.3, 24);
-      if (f.prato.includes(p)) som.chiado(grupo, t, 0.05, 0.035, 6000);
+      if (volta && f.bumbo.includes(p)) som.tom(grupo, 52, t, 0.13, 'sine', 0.26, 33);
+      if (volta && f.prato.includes(p)) som.chiado(grupo, t, 0.05, 0.035, 6000);
       proximo += dura;
       passo++;
     }
@@ -714,6 +792,195 @@ for (const svg of document.querySelectorAll('.ligacao')) {
   musica = { tocar: comecar, parar, ligada: () => ligada };
   desenhar();
 }
+
+// ===== Caça-bugs: um joguinho de 30 segundos =====
+{
+  const janela = porId('jogo');
+  const campo = janela.querySelector('.campo');
+  const [pontosEl, tempoEl, recordeEl] = ['.pontos', '.tempo', '.recorde'].map((s) => janela.querySelector(s));
+  const recado = janela.querySelector('.recado');
+  const botao = janela.querySelector('.jogar');
+  const J = en
+    ? { casa: 'Slot', regra: recado.textContent, valendo: 'Go! The bugs run away faster near the end.', gato: 'That was the cat! Minus 2 bugs.', denovo: 'Play again',
+      fim: (n) => `Time is up. You fixed ${n} ${n === 1 ? 'bug' : 'bugs'}.`, novo: (n) => `New record: ${n} bugs fixed!` }
+    : { casa: 'Casa', regra: recado.textContent, valendo: 'Valendo! Perto do fim os bugs fogem mais rápido.', gato: 'Era o gato! Menos 2 bugs.', denovo: 'Jogar de novo',
+      fim: (n) => `Acabou o tempo. Você corrigiu ${n} ${n === 1 ? 'bug' : 'bugs'}.`, novo: (n) => `Recorde novo: ${n} bugs corrigidos!` };
+  const casas = [];
+  for (let i = 0; i < 12; i++) {
+    const c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'toca';
+    c.setAttribute('aria-label', `${J.casa} ${i + 1}`);
+    campo.append(c);
+    casas.push(c);
+  }
+  let pontos = 0;
+  let resta = 0;
+  let recorde = 0;
+  let relogio, proximoBicho;
+  try { recorde = Number(localStorage.getItem('bugs')) || 0; } catch { /* navegação privada */ }
+  recordeEl.textContent = recorde;
+  const limpar = (c) => { clearTimeout(c.some); c.classList.remove('bug', 'amigo'); };
+  const parar = () => {
+    clearInterval(relogio);
+    clearTimeout(proximoBicho);
+    resta = 0;
+    casas.forEach(limpar);
+    botao.disabled = false;
+    janela.classList.remove('jogando');
+  };
+  function soltar() {
+    if (!resta) return;
+    const livres = casas.filter((c) => !c.classList.contains('bug') && !c.classList.contains('amigo'));
+    const c = livres[Math.floor(Math.random() * livres.length)];
+    if (c) {
+      const gato = Math.random() < 0.16;
+      c.classList.add(gato ? 'amigo' : 'bug');
+      // quanto mais perto do fim, menos tempo o bug fica na tela
+      c.some = setTimeout(() => limpar(c), gato ? 1100 : 640 + resta * 14);
+    }
+    proximoBicho = setTimeout(soltar, 240 + Math.random() * 300 + resta * 9);
+  }
+  function fim() {
+    parar();
+    const novo = pontos > recorde;
+    if (novo) {
+      recorde = pontos;
+      recordeEl.textContent = recorde;
+      try { localStorage.setItem('bugs', String(recorde)); } catch { /* navegação privada */ }
+    }
+    recado.textContent = novo ? J.novo(pontos) : J.fim(pontos);
+    som.tocar(novo ? 'entrar' : 'certo');
+    botao.textContent = J.denovo;
+  }
+  botao.addEventListener('click', () => {
+    pontos = 0;
+    resta = 30;
+    pontosEl.textContent = '0';
+    tempoEl.textContent = '30';
+    recado.textContent = J.valendo;
+    botao.disabled = true;
+    janela.classList.add('jogando');
+    relogio = setInterval(() => {
+      // fechar a janela ou desligar no meio da partida encerra o jogo sem alarde
+      if (!janela.classList.contains('aberta')) { parar(); recado.textContent = J.regra; tempoEl.textContent = '30'; return; }
+      resta--;
+      tempoEl.textContent = String(resta);
+      if (resta <= 0) fim();
+    }, 1000);
+    soltar();
+  });
+  campo.addEventListener('click', (e) => {
+    const c = e.target.closest('.toca');
+    if (!c || !resta) return;
+    if (c.classList.contains('bug')) {
+      limpar(c);
+      c.classList.add('pego');
+      setTimeout(() => c.classList.remove('pego'), 200);
+      pontos++;
+      som.tocar('passo');
+    } else if (c.classList.contains('amigo')) {
+      limpar(c);
+      pontos = Math.max(0, pontos - 2);
+      recado.textContent = J.gato;
+      som.tocar('miau');
+    } else return som.tocar('tecla');
+    pontosEl.textContent = String(pontos);
+  });
+}
+
+// ===== Calendário: abre ao clicar no relógio =====
+const agenda = document.querySelector('.agenda');
+const botaoHora = document.querySelector('.hora');
+{
+  let mes;
+  const desenhar = () => {
+    const hoje = new Date();
+    const [ano, m] = [mes.getFullYear(), mes.getMonth()];
+    const no = (tag, texto, classe) => { const el = document.createElement(tag); el.textContent = texto; if (classe) el.className = classe; return el; };
+    const topo = document.createElement('header');
+    const passo = (seta, rotulo, quanto) => {
+      const b = no('button', seta);
+      b.type = 'button';
+      b.setAttribute('aria-label', rotulo);
+      b.addEventListener('click', () => { mes = new Date(ano, m + quanto, 1); som.tocar('clique'); desenhar(); agenda.querySelectorAll('header button')[quanto < 0 ? 0 : 1].focus(); });
+      return b;
+    };
+    topo.append(passo('<', en ? 'Previous month' : 'Mês anterior', -1), no('strong', mes.toLocaleDateString(lingua, { month: 'long', year: 'numeric' })), passo('>', en ? 'Next month' : 'Próximo mês', 1));
+    const dias = no('div', '', 'dias');
+    // 1º de janeiro de 2023 caiu num domingo: serve para tirar as iniciais dos dias da semana
+    for (let d = 1; d <= 7; d++) dias.append(no('b', new Date(2023, 0, d).toLocaleDateString(lingua, { weekday: 'narrow' })));
+    for (let v = new Date(ano, m, 1).getDay(); v > 0; v--) dias.append(no('span', ''));
+    const ultimo = new Date(ano, m + 1, 0).getDate();
+    for (let d = 1; d <= ultimo; d++) dias.append(no('span', d, ano === hoje.getFullYear() && m === hoje.getMonth() && d === hoje.getDate() ? 'hoje' : ''));
+    agenda.replaceChildren(topo, dias, no('footer', hoje.toLocaleDateString(lingua, { weekday: 'long', day: 'numeric', month: 'long' })));
+  };
+  botaoHora.addEventListener('click', () => {
+    const abre = agenda.hidden;
+    som.tocar('menu');
+    if (abre) { mes = new Date(); desenhar(); }
+    agenda.hidden = !abre;
+    botaoHora.setAttribute('aria-expanded', String(abre));
+  });
+}
+
+// ===== Botão direito na área de trabalho =====
+const contexto = document.querySelector('.contexto');
+function organizar() {
+  // janelas em escadinha, a da frente por último
+  const borda = icones.getBoundingClientRect().right + 18;
+  janelas.filter(visivel).sort((a, b) => a.style.zIndex - b.style.zIndex).forEach((j, k) => {
+    j.classList.remove('max');
+    delete j.dataset.antes;
+    if (!j.dataset.a) { j.style.height = ''; }
+    posicionar(j);
+    j.style.left = `${borda + k * 36}px`;
+    j.style.top = `${10 + k * 36}px`;
+    encaixar(j);
+  });
+  som.tocar('maximizar');
+}
+{
+  const fazer = {
+    organizar,
+    fechar: () => { som.tocar('fechar'); som.semSom(() => janelas.filter((j) => j.classList.contains('aberta')).forEach(fechar)); },
+    tema: () => botaoTema.click(),
+    som: () => botaoSom.click(),
+    terminal: () => abrir('terminal'),
+    gato: () => fazerCarinho(),
+  };
+  document.addEventListener('contextmenu', (e) => {
+    if (fone.matches || raiz.classList.contains('partindo') || e.target.closest('.janela, .tarefas, .menu, .agenda, .contexto, a, input')) return;
+    e.preventDefault();
+    fecharFlutuantes();
+    contexto.hidden = false;
+    contexto.style.left = `${Math.max(4, Math.min(e.clientX, innerWidth - contexto.offsetWidth - 10))}px`;
+    contexto.style.top = `${Math.max(4, Math.min(e.clientY, innerHeight - contexto.offsetHeight - 66))}px`;
+    som.tocar('menu');
+    contexto.querySelector('button').focus({ preventScroll: true });
+  });
+  contexto.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    contexto.hidden = true;
+    fazer[b.dataset.fazer]();
+  });
+  contexto.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const itens = [...contexto.querySelectorAll('button')];
+    itens[(itens.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1) + itens.length) % itens.length].focus();
+  });
+}
+// fecha calendário e menu do botão direito; devolve se havia algum aberto
+function fecharFlutuantes() {
+  const havia = !agenda.hidden || !contexto.hidden;
+  agenda.hidden = true;
+  contexto.hidden = true;
+  botaoHora.setAttribute('aria-expanded', 'false');
+  return havia;
+}
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.agenda, .hora, .contexto')) fecharFlutuantes(); });
 
 // ===== Estado inicial: liga o computador, ou abre direto a janela pedida no endereço =====
 const pedida = porId(location.hash.slice(1));
