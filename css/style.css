@@ -75,6 +75,12 @@ h1 span{display:block}
 .carinho{position:absolute;left:62%;top:48%;width:34%;height:46%;background:none;border:0;border-radius:24px;cursor:pointer}
 .amor{position:absolute;width:33px;height:30px;margin:-15px 0 0 -16px;background:url("../img/coracao.png") 0 0/100% 100%;image-rendering:pixelated;pointer-events:none;animation:amor 1.3s cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes amor{from{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:1;transform:translate(0,-20px) scale(1)}to{transform:translate(var(--dx),-130px) scale(1);opacity:0}}
+/* a abertura entra em sequência quando a página carrega */
+@media (prefers-reduced-motion:no-preference){
+  .agora,.abertura h1,.resumo,.acoes,.sala,.abertura .ligacao{animation:entra .8s cubic-bezier(.2,.8,.3,1) both}
+  .abertura h1{animation-delay:.06s}.sala{animation-delay:.12s}.resumo{animation-delay:.16s}.acoes{animation-delay:.24s}.abertura .ligacao{animation-delay:.36s}
+}
+@keyframes entra{from{opacity:0;transform:translateY(18px)}}
 
 /* pulso da automação */
 .gira{animation:gira 9s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
@@ -102,8 +108,8 @@ h3{font-size:1.5rem;font-weight:600;line-height:1.2;letter-spacing:-.018em}
 .frentes div{display:grid;grid-template-columns:subgrid;grid-column:1/-1;column-gap:1.75rem;padding:.62rem 0;border-bottom:1px solid var(--linha)}
 .frentes dt{font-weight:600}.frentes dd{color:var(--leve)}
 .frentes+.usa{margin-top:1rem}
-[data-desde]{font-style:normal}
-@media(max-width:700px){.frentes{display:block}.frentes div{display:block}.frentes dd{margin-top:.1rem}}
+[data-desde]{font-style:normal}[data-desde] b{font-weight:inherit}
+@media(max-width:700px){[data-desde]{display:block}[data-desde] b{display:none}.frentes{display:block}.frentes div{display:block}.frentes dd{margin-top:.1rem}}
 .seta{font-weight:500;text-decoration:underline;text-decoration-color:var(--linha);text-decoration-thickness:2px;text-underline-offset:.35em;transition:text-decoration-color .2s}
 .seta:hover,a:hover>span>.seta{text-decoration-color:var(--acento)}
 

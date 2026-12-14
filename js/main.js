@@ -12,7 +12,8 @@ document.querySelectorAll('[data-desde]').forEach((el) => {
   const en = raiz.lang === 'en';
   const nome = (n, um, varios) => `${n} ${n > 1 ? varios : um}`;
   const partes = [anos && (en ? nome(anos, 'year', 'years') : nome(anos, 'ano', 'anos')), resto && (en ? nome(resto, 'month', 'months') : nome(resto, 'mês', 'meses'))].filter(Boolean);
-  el.textContent = ` · ${partes.join(en ? ' and ' : ' e ')}`;
+  // o ponto fica num <b> para sumir no celular, onde o tempo de casa desce para a linha de baixo
+  el.innerHTML = `<b> · </b>${partes.join(en ? ' and ' : ' e ')}`;
 });
 
 // Tema: segue o aparelho até a pessoa escolher

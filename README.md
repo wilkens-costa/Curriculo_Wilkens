@@ -2,7 +2,7 @@
 
 Meu currículo online: **[curriculo-wilkens.vercel.app](https://curriculo-wilkens.vercel.app)**
 
-![Página inicial do currículo](img/capa.png)
+![Página inicial do currículo](img/previa.png)
 
 É um site em HTML, CSS e JavaScript puros, sem dependências.
 
