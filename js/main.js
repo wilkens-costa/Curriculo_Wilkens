@@ -67,7 +67,8 @@ const som = (() => {
       const d = ruido.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    // 'suspended' ou 'interrupted' (aba que ficou em segundo plano, ligação no celular): acorda de novo
+    if (ctx.state !== 'running') ctx.resume();
     return ctx;
   }
   // uma nota: sobe rápido e some aos poucos; "ate" faz a nota escorregar para outra altura
