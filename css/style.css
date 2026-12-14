@@ -210,7 +210,13 @@ dt{font-weight:500}dd+dt{margin-top:.8rem}
 .so .cidade::before,.so .cidade::after{content:"";position:absolute;inset:0;background:url("../img/cidade-dia.png") 50% 100%/1280px 192px repeat-x}
 .so .cidade::after{background-image:url("../img/cidade.png");opacity:var(--noite);transition:opacity .6s}
 .so .passeio{position:fixed;z-index:1;left:0;right:0;bottom:var(--bh);height:132px;pointer-events:none}
-.so .passeio i{position:absolute;left:0;bottom:-6px;width:180px;height:132px;background:url("../img/andando.png") 0 0/1440px 132px;image-rendering:pixelated;animation:passos .9s steps(8) infinite,vai 34s linear infinite;pointer-events:auto;cursor:pointer}
+.so .gato{position:absolute;left:0;bottom:-6px;width:180px;height:132px;background:url("../img/andando.png") 0 0/1440px 132px;image-rendering:pixelated;animation:passos .9s steps(8) infinite,vai 34s linear infinite;pointer-events:auto;cursor:pointer}
+/* carinho: ele para, fecha os olhos, balança o rabo e responde */
+.so .gato.feliz{background-image:url("../img/gato-feliz.png");background-size:1080px 132px;animation:ronrona .6s steps(6) infinite,vai 34s linear infinite;animation-play-state:running,paused}
+@keyframes ronrona{to{background-position-x:-1080px}}
+.balao{position:absolute;left:66%;bottom:92%;padding:.22rem .6rem .28rem;border:3px solid var(--tr);background:#f5f1ea;color:#14161f;font:600 .92rem/1.2 "Geist",system-ui,sans-serif;font-style:normal;white-space:nowrap;box-shadow:3px 3px 0 var(--sombra);transform-origin:0 100%;animation:fala .2s steps(4) both;pointer-events:none}
+.balao::after{content:"";position:absolute;left:10px;top:100%;width:9px;height:9px;background:#f5f1ea;border:solid var(--tr);border-width:0 3px 3px 0;transform:translateY(-4px) rotate(45deg)}
+@keyframes fala{from{transform:scale(0)}}
 @keyframes passos{to{background-position-x:-1440px}}
 @keyframes vai{from{transform:translateX(-190px)}to{transform:translateX(100vw)}}
 
@@ -366,7 +372,7 @@ dt{font-weight:500}dd+dt{margin-top:.8rem}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .so .passeio i{left:58%}
+  .so .gato{left:58%}
 }
 @media print{
   .icones{display:none}

@@ -298,10 +298,25 @@ carinho.addEventListener('click', (e) => {
   coracoes(carinho.parentElement, carinho.offsetLeft + (doTeclado ? c.width / 2 : e.clientX - c.left), carinho.offsetTop + (doTeclado ? c.height * 0.2 : e.clientY - c.top));
 });
 const passeio = document.querySelector('.passeio');
-passeio.querySelector('i').addEventListener('click', (e) => {
+const gato = passeio.querySelector('.gato');
+const falas = en ? ['meow!', 'purrr…', 'more, please', 'best visitor today', 'purrr… purrr…'] : ['miau!', 'prrr…', 'mais um pouco', 'melhor visita do dia', 'prrr… prrr…'];
+let carinhos = 0;
+let depoisDoCarinho;
+// Carinho no gato que passeia: ele para, fecha os olhos, balança o rabo e responde
+function fazerCarinho(x, y) {
   const p = passeio.getBoundingClientRect();
-  coracoes(passeio, e.clientX - p.left, e.clientY - p.top);
-});
+  const g = gato.getBoundingClientRect();
+  coracoes(passeio, (x ?? g.left + g.width * 0.7) - p.left, (y ?? g.top + g.height * 0.3) - p.top);
+  gato.classList.add('feliz');
+  gato.querySelector('.balao')?.remove();
+  const balao = document.createElement('b');
+  balao.className = 'balao';
+  balao.textContent = falas[carinhos++ % falas.length];
+  gato.append(balao);
+  clearTimeout(depoisDoCarinho);
+  depoisDoCarinho = setTimeout(() => { balao.remove(); gato.classList.remove('feliz'); }, 2400);
+}
+gato.addEventListener('click', (e) => fazerCarinho(e.clientX, e.clientY));
 
 // ===== Os blocos da automação podem ser arrastados, e os fios acompanham =====
 const liga = ([x1, y1], [x2, y2]) => {
@@ -424,7 +439,7 @@ for (const svg of document.querySelectorAll('.ligacao')) {
       setTimeout(() => disparos.forEach((f) => f()), 300);
     }
     else if (['cafe', 'coffee'].includes(c)) { dizer(M.cafe, 'cor'); raiz.style.setProperty('--lido', '0'); visitadas.clear(); }
-    else if (['gato', 'cat', 'miau', 'meow'].includes(c)) { dizer(M.gato); const p = passeio.querySelector('i').getBoundingClientRect(); coracoes(passeio, p.left + 90, 50); }
+    else if (['gato', 'cat', 'miau', 'meow'].includes(c)) { dizer(M.gato); fazerCarinho(); }
     else if (['tema', 'theme'].includes(c)) { trocarTema(botaoTema); dizer(M.tema, 'ok'); }
     else if (['limpar', 'clear', 'cls'].includes(c)) tela.replaceChildren();
     else if (['sair', 'exit', 'quit'].includes(c)) { dizer(M.tchau); setTimeout(() => fechar(janela), 400); }
