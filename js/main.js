@@ -41,7 +41,111 @@ function trocarTema(origem) {
   setTimeout(fim, 1200);
 }
 const botaoTema = document.querySelector('.tema');
-botaoTema.addEventListener('click', () => trocarTema(botaoTema));
+botaoTema.addEventListener('click', () => { som.tocar('tema'); trocarTema(botaoTema); });
+
+// ===== Sons: tudo gerado na hora pelo navegador, sem nenhum arquivo de áudio =====
+// O navegador só deixa tocar depois do primeiro clique ou tecla, então antes disso fica tudo em silêncio.
+const som = (() => {
+  let ctx, saida, ruido;
+  let gesto = false;
+  let ligado = true;
+  try { ligado = localStorage.getItem('som') !== '0'; } catch { /* navegação privada */ }
+  const acordar = () => { gesto = true; };
+  addEventListener('pointerdown', acordar, { capture: true, once: true });
+  addEventListener('keydown', acordar, { capture: true, once: true });
+  const nota = (m) => 440 * 2 ** ((m - 69) / 12);
+  function motor() {
+    if (!gesto) return null;
+    if (!ctx) {
+      const Classe = window.AudioContext || window.webkitAudioContext;
+      if (!Classe) return null;
+      ctx = new Classe();
+      saida = ctx.createGain();
+      saida.gain.value = ligado ? 1 : 0;
+      saida.connect(ctx.destination);
+      ruido = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate);
+      const d = ruido.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  // uma nota: sobe rápido e some aos poucos; "ate" faz a nota escorregar para outra altura
+  function tom(destino, m, quando, dura, tipo, volume, ate) {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = tipo;
+    o.frequency.setValueAtTime(nota(m), quando);
+    if (ate) o.frequency.exponentialRampToValueAtTime(nota(ate), quando + dura);
+    g.gain.setValueAtTime(0.0001, quando);
+    g.gain.linearRampToValueAtTime(volume, quando + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, quando + dura);
+    o.connect(g).connect(destino);
+    o.start(quando);
+    o.stop(quando + dura + 0.03);
+  }
+  function chiado(destino, quando, dura, volume, corte) {
+    const f = ctx.createBufferSource();
+    const filtro = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    f.buffer = ruido;
+    filtro.type = 'highpass';
+    filtro.frequency.value = corte;
+    g.gain.setValueAtTime(volume, quando);
+    g.gain.exponentialRampToValueAtTime(0.0001, quando + dura);
+    f.connect(filtro).connect(g).connect(destino);
+    f.start(quando, Math.random() * 0.3, dura + 0.02);
+  }
+  // cada efeito é uma listinha de [nota, quando começa, duração, onda, volume, nota final]
+  const EFEITOS = {
+    abrir: [[72, 0, 0.07, 'square', 0.05], [79, 0.06, 0.1, 'square', 0.05]],
+    fechar: [[76, 0, 0.07, 'square', 0.05], [69, 0.06, 0.1, 'square', 0.05]],
+    minimizar: [[79, 0, 0.14, 'triangle', 0.09, 67]],
+    maximizar: [[67, 0, 0.14, 'triangle', 0.09, 79]],
+    clique: [[84, 0, 0.04, 'square', 0.035]],
+    menu: [[76, 0, 0.05, 'square', 0.04], [81, 0.045, 0.07, 'square', 0.04]],
+    tema: [[72, 0, 0.07, 'triangle', 0.1], [76, 0.06, 0.07, 'triangle', 0.1], [79, 0.12, 0.12, 'triangle', 0.1]],
+    entrar: [[60, 0, 0.16, 'triangle', 0.11], [64, 0.11, 0.16, 'triangle', 0.11], [67, 0.22, 0.16, 'triangle', 0.11], [72, 0.33, 0.5, 'triangle', 0.12], [84, 0.33, 0.4, 'square', 0.025]],
+    desligar: [[72, 0, 0.16, 'triangle', 0.11], [67, 0.12, 0.16, 'triangle', 0.11], [64, 0.24, 0.16, 'triangle', 0.11], [60, 0.36, 0.5, 'triangle', 0.12]],
+    miau: [[81, 0, 0.09, 'square', 0.045, 88], [88, 0.09, 0.24, 'square', 0.045, 79], [69, 0, 0.09, 'triangle', 0.06, 76], [76, 0.09, 0.24, 'triangle', 0.06, 67]],
+    carinho: [[84, 0, 0.06, 'triangle', 0.08], [88, 0.07, 0.06, 'triangle', 0.08], [91, 0.14, 0.14, 'triangle', 0.08]],
+    tecla: [[96, 0, 0.018, 'square', 0.012]],
+    enter: [[72, 0, 0.05, 'square', 0.035]],
+    erro: [[45, 0, 0.16, 'square', 0.05, 41]],
+    certo: [[76, 0, 0.06, 'square', 0.04], [79, 0.06, 0.06, 'square', 0.04], [84, 0.12, 0.14, 'square', 0.04]],
+    passo: [[67, 0, 0.05, 'square', 0.035]],
+    cafe: [[60, 0, 0.3, 'triangle', 0.1, 72]],
+    soltar: [[62, 0, 0.06, 'triangle', 0.09, 55]],
+  };
+  let calado = false;
+  return {
+    nota, tom, chiado, motor,
+    get saida() { return saida; },
+    get ligado() { return ligado; },
+    tocar(nome) {
+      if (calado || !ligado || !motor()) return;
+      const agora = ctx.currentTime + 0.005;
+      for (const [m, t, d, tipo, v, ate] of EFEITOS[nome]) tom(saida, m, agora + t, d, tipo, v, ate);
+      if (nome === 'cafe') chiado(saida, agora, 0.32, 0.03, 3000);
+    },
+    // faz uma coisa sem os sons que ela dispararia (para não empilhar dois efeitos)
+    semSom(fazer) { calado = true; try { fazer(); } finally { calado = false; } },
+    trocar() {
+      ligado = !ligado;
+      try { localStorage.setItem('som', ligado ? '1' : '0'); } catch { /* navegação privada */ }
+      if (motor()) saida.gain.setTargetAtTime(ligado ? 1 : 0, ctx.currentTime, 0.02);
+      return ligado;
+    },
+  };
+})();
+const botaoSom = document.querySelector('.som');
+botaoSom.setAttribute('aria-pressed', som.ligado);
+botaoSom.addEventListener('click', () => {
+  botaoSom.setAttribute('aria-pressed', som.trocar());
+  som.tocar('menu');
+});
+// botões e links que não abrem janela ganham um clique discreto
+document.addEventListener('click', (e) => { if (e.target.closest('.botao, .fora a, .idioma, .elo')) som.tocar('clique'); });
 
 // ===== Janelas =====
 const mesa = document.querySelector('.mesa');
@@ -52,6 +156,7 @@ const porId = (id) => janelas.find((j) => j.id === id);
 const visitadas = new Set();
 let pilha = 10;
 let abertasAgora = 0;
+let musica;                      // o tocador, montado mais abaixo
 
 const visivel = (j) => j.classList.contains('aberta') && !j.classList.contains('min');
 const ativa = () => janelas.filter(visivel).sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
@@ -118,6 +223,7 @@ function abrir(id, foco = true) {
   const j = porId(id);
   if (!j) return;
   const nova = !j.classList.contains('aberta');
+  if (nova || j.classList.contains('min')) som.tocar('abrir');
   if (nova) {
     if (!fone.matches && !j.style.left) posicionar(j);
     j.dataset.ordem = ++abertasAgora;
@@ -145,9 +251,9 @@ function sair(j, classe) {
   j.classList.add('saindo');
   setTimeout(depois, 130);
 }
-const fechar = (j) => { if (!(fone.matches && j.id === 'sobre')) sair(j, { add: [], remove: ['aberta', 'max', 'min'] }); };
-const minimizar = (j) => sair(j, { add: ['min'], remove: [] });
-const maximizar = (j) => { j.classList.toggle('max'); focar(j); };
+const fechar = (j) => { if (fone.matches && j.id === 'sobre') return; som.tocar('fechar'); sair(j, { add: [], remove: ['aberta', 'max', 'min'] }); };
+const minimizar = (j) => { som.tocar('minimizar'); sair(j, { add: ['min'], remove: [] }); };
+const maximizar = (j) => { som.tocar(j.classList.toggle('max') ? 'maximizar' : 'minimizar'); focar(j); };
 
 for (const j of janelas) {
   const barra = j.querySelector('.barra');
@@ -231,6 +337,7 @@ function fecharMenu(devolverFoco = false) {
 }
 inicio.addEventListener('click', () => {
   const abre = !menu.classList.contains('on');
+  som.tocar('menu');
   menu.classList.toggle('on', abre);
   inicio.setAttribute('aria-expanded', String(abre));
   if (abre) menu.querySelector('a').focus({ preventScroll: true });
@@ -255,7 +362,8 @@ function entrar() {
   clearTimeout(relogioDaPartida);
   raiz.classList.remove('partindo', 'login', 'espera');
   ligado();
-  if (!fone.matches && !ativa()) abrir('sobre');
+  som.semSom(() => { if (!fone.matches && !ativa()) abrir('sobre'); });
+  som.tocar('entrar');
 }
 function telaDeEntrada(esperar) {
   raiz.classList.add('partindo', 'login');
@@ -273,7 +381,9 @@ addEventListener('keydown', (e) => {
   if (raiz.classList.contains('login')) entrar(); else { clearTimeout(relogioDaPartida); telaDeEntrada(false); }
 });
 document.querySelector('.desligar').addEventListener('click', () => {
-  fecharMenu();
+  som.semSom(() => fecharMenu());
+  som.tocar('desligar');
+  musica.parar();
   janelas.forEach((j) => { j.classList.remove('aberta', 'min', 'max', 'ativa'); j.removeAttribute('style'); });
   abertasAgora = 0;
   desenharBarra();
@@ -295,6 +405,7 @@ const carinho = document.querySelector('.carinho');
 carinho.addEventListener('click', (e) => {
   const c = carinho.getBoundingClientRect();
   const doTeclado = !e.clientX && !e.clientY;
+  som.tocar('carinho');
   coracoes(carinho.parentElement, carinho.offsetLeft + (doTeclado ? c.width / 2 : e.clientX - c.left), carinho.offsetTop + (doTeclado ? c.height * 0.2 : e.clientY - c.top));
 });
 const passeio = document.querySelector('.passeio');
@@ -308,6 +419,7 @@ function fazerCarinho(x, y) {
   const g = gato.getBoundingClientRect();
   coracoes(passeio, (x ?? g.left + g.width * 0.7) - p.left, (y ?? g.top + g.height * 0.3) - p.top);
   gato.classList.add('feliz');
+  som.tocar('miau');
   gato.querySelector('.balao')?.remove();
   const balao = document.createElement('b');
   balao.className = 'balao';
@@ -404,20 +516,20 @@ for (const svg of document.querySelectorAll('.ligacao')) {
   };
   const M = en ? {
     ola: ['gatOS 1.0, Wilkens\'s terminal.', 'Type "help" and press Enter.'],
-    ajuda: 'Commands:\n  about        who I am, in a few lines\n  experience   open my work history\n  projects     open the websites I built\n  skills       open what I work with\n  education    open degrees and courses\n  contact      open the ways to reach me\n  resume       download the PDF\n  run          fire the automation\n  coffee       brew a fresh one\n  cat          call the cat\n  theme        switch light and dark\n  clear        clean the screen\n  exit         close the terminal',
+    ajuda: 'Commands:\n  about        who I am, in a few lines\n  experience   open my work history\n  projects     open the websites I built\n  skills       open what I work with\n  education    open degrees and courses\n  contact      open the ways to reach me\n  resume       download the PDF\n  run          fire the automation\n  music        play the playlist (stop to pause)\n  coffee       brew a fresh one\n  cat          call the cat\n  theme        switch light and dark\n  clear        clean the screen\n  exit         close the terminal',
     ficha: [['Role', 'IT Analyst at Fama Soluções'], ['Where', 'Ceará, Brazil'], ['Focus', 'infrastructure, networks, security and automation'], ['Stack', 'Windows Server, Linux, Sophos, Zabbix, Python, n8n'], ['Since', '2023 in IT, building websites since 2022']],
-    abrindo: (n) => `Opening ${n}…`, baixando: 'Downloading the resume in PDF…', tema: 'Theme switched.',
+    abrindo: (n) => `Opening ${n}…`, musica: 'Playing the playlist. Type "stop" to pause.', parou: 'Music paused.', baixando: 'Downloading the resume in PDF…', tema: 'Theme switched.',
     cafe: '   ( (\n    ) )\n  ........\n  |      |]\n  \\      /\n   `----\'\nFresh coffee. Back to work.', gato: 'Meow. (the cat is the one walking along the taskbar, click it)',
     rodar: ['[trigger] fired', '[script]  running…', '[routine] done. Look at the laptop in "About me".'], nada: (c) => `command not found: ${c}. Type "help".`, tchau: 'See you.',
   } : {
     ola: ['gatOS 1.0, terminal do Wilkens.', 'Digite "ajuda" e aperte Enter.'],
-    ajuda: 'Comandos:\n  sobre        quem sou eu, em poucas linhas\n  experiencia  abre por onde passei\n  projetos     abre os sites que fiz\n  habilidades  abre com o que trabalho\n  formacao     abre cursos e certificados\n  contato      abre as formas de falar comigo\n  curriculo    baixa o PDF\n  rodar        dispara a automação\n  cafe         passa um café novo\n  gato         chama o gato\n  tema         troca claro e escuro\n  limpar       limpa a tela\n  sair         fecha o terminal',
+    ajuda: 'Comandos:\n  sobre        quem sou eu, em poucas linhas\n  experiencia  abre por onde passei\n  projetos     abre os sites que fiz\n  habilidades  abre com o que trabalho\n  formacao     abre cursos e certificados\n  contato      abre as formas de falar comigo\n  curriculo    baixa o PDF\n  rodar        dispara a automação\n  musica       toca a playlist (parar para pausar)\n  cafe         passa um café novo\n  gato         chama o gato\n  tema         troca claro e escuro\n  limpar       limpa a tela\n  sair         fecha o terminal',
     ficha: [['Cargo', 'Analista de TI na Fama Soluções'], ['Onde', 'Ceará, Brasil'], ['Foco', 'infraestrutura, redes, segurança e automação'], ['Usa', 'Windows Server, Linux, Sophos, Zabbix, Python, n8n'], ['Desde', '2023 na TI, fazendo sites desde 2022']],
-    abrindo: (n) => `Abrindo ${n}…`, baixando: 'Baixando o currículo em PDF…', tema: 'Tema trocado.',
+    abrindo: (n) => `Abrindo ${n}…`, musica: 'Tocando a playlist. Digite "parar" para pausar.', parou: 'Música pausada.', baixando: 'Baixando o currículo em PDF…', tema: 'Tema trocado.',
     cafe: '   ( (\n    ) )\n  ........\n  |      |]\n  \\      /\n   `----\'\nCafé passado. De volta ao trabalho.', gato: 'Miau. (o gato é aquele passeando em cima da barra de tarefas, clique nele)',
     rodar: ['[gatilho] disparou', '[script]  executando…', '[rotina]  feito. Olhe o notebook em "Sobre mim".'], nada: (c) => `comando não encontrado: ${c}. Digite "ajuda".`, tchau: 'Até mais.',
   };
-  const janelaDe = { sobre: 'sobre', about: 'sobre', experiencia: 'experiencia', experience: 'experiencia', projetos: 'projetos', projects: 'projetos', habilidades: 'habilidades', skills: 'habilidades', formacao: 'formacao', education: 'formacao', contato: 'contato', contact: 'contato' };
+  const janelaDe = { sobre: 'sobre', about: 'sobre', experiencia: 'experiencia', experience: 'experiencia', projetos: 'projetos', projects: 'projetos', habilidades: 'habilidades', skills: 'habilidades', formacao: 'formacao', education: 'formacao', contato: 'contato', contact: 'contato' };  // música tem comando próprio, porque já sai tocando
   const gatinho = [' /\\_/\\', '( o.o )', ' > ^ <'];
   const sobreMim = () => {
     if (tela.clientWidth < 620) return [...gatinho, 'wilkens@gatos', '', ...M.ficha.map(([k, v]) => `${k}: ${v}`)].join('\n');
@@ -430,29 +542,33 @@ for (const svg of document.querySelectorAll('.ligacao')) {
     if (!c) return;
     if (['ajuda', 'help', '?', 'ls'].includes(c)) dizer(M.ajuda);
     else if (c === 'sobre' || c === 'about' || c === 'whoami' || c === 'neofetch') dizer(sobreMim(), 'cor');
+    else if (['musica', 'music', 'tocar', 'play'].includes(c)) { dizer(M.musica, 'ok'); abrir('musica', false); focar(janela, false); musica.tocar(); }
+    else if (['parar', 'stop', 'pause'].includes(c)) { musica.parar(); dizer(M.parou); }
     else if (janelaDe[c]) { dizer(M.abrindo(porId(janelaDe[c]).querySelector('h2').textContent), 'ok'); setTimeout(() => abrir(janelaDe[c]), 350); }
     else if (['curriculo', 'resume', 'cv', 'pdf'].includes(c)) { dizer(M.baixando, 'ok'); porId('curriculo').querySelector('a[download]').click(); }
     else if (['rodar', 'run'].includes(c)) {
-      M.rodar.forEach((linha, i) => setTimeout(() => dizer(linha, i === 2 ? 'ok' : ''), i * 700));
+      M.rodar.forEach((linha, i) => setTimeout(() => { dizer(linha, i === 2 ? 'ok' : ''); som.tocar(i === 2 ? 'certo' : 'passo'); }, i * 700));
       // a sala aparece atrás, e o terminal continua na frente para mostrar o resultado
       if (!fone.matches) { abrir('sobre', false); focar(janela, false); }
       setTimeout(() => disparos.forEach((f) => f()), 300);
     }
-    else if (['cafe', 'coffee'].includes(c)) { dizer(M.cafe, 'cor'); raiz.style.setProperty('--lido', '0'); visitadas.clear(); }
+    else if (['cafe', 'coffee'].includes(c)) { dizer(M.cafe, 'cor'); som.tocar('cafe'); raiz.style.setProperty('--lido', '0'); visitadas.clear(); }
     else if (['gato', 'cat', 'miau', 'meow'].includes(c)) { dizer(M.gato); fazerCarinho(); }
     else if (['tema', 'theme'].includes(c)) { trocarTema(botaoTema); dizer(M.tema, 'ok'); }
     else if (['limpar', 'clear', 'cls'].includes(c)) tela.replaceChildren();
     else if (['sair', 'exit', 'quit'].includes(c)) { dizer(M.tchau); setTimeout(() => fechar(janela), 400); }
-    else dizer(M.nada(c), 'ops');
+    else { dizer(M.nada(c), 'ops'); som.tocar('erro'); }
   }
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const texto = campo.value;
     campo.value = '';
+    som.tocar('enter');
     if (texto.trim()) { historia.push(texto); lugar = historia.length; }
     executar(texto);
   });
   campo.addEventListener('keydown', (e) => {
+    if (e.key.length === 1) som.tocar('tecla');
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     e.preventDefault();
     lugar = limitar(lugar + (e.key === 'ArrowUp' ? -1 : 1), 0, historia.length);
@@ -463,6 +579,139 @@ for (const svg of document.querySelectorAll('.ligacao')) {
     if (e.detail.nova && !tela.childElementCount) { M.ola.forEach((l) => dizer(l)); executar(en ? 'about' : 'sobre'); }
     if (!fone.matches) setTimeout(() => campo.focus({ preventScroll: true }), 60);
   });
+}
+
+// ===== Música: três faixas em 8 bits, tocadas nota a nota pelo próprio site =====
+{
+  const janela = porId('musica');
+  const botoes = [...janela.querySelectorAll('.faixas button')];
+  const tocar = janela.querySelector('.tocar');
+  const nome = janela.querySelector('.nome-faixa');
+  const volume = janela.querySelector('.volume input');
+  const visor = janela.querySelector('.barras');
+  const aviso = document.querySelector('.ouvindo');
+  for (let i = 0; i < 14; i++) visor.append(document.createElement('i'));
+  const colunas = [...visor.children];
+  // acordes: [nota do baixo, notas do acorde]; melodia: 8 notas por compasso (0 = silêncio)
+  const FAIXAS = [
+    { bpm: 84, acordes: [[48, [60, 64, 67, 71]], [45, [57, 60, 64, 67]], [41, [57, 60, 65, 69]], [43, [59, 62, 65, 67]]],
+      arp: [0, -1, 1, -1, 2, -1, 3, -1, 2, -1, 1, -1, 2, -1, 1, -1], bumbo: [0, 8], prato: [4, 12], solo: 'triangle',
+      melodia: [[76, 0, 79, 0, 76, 74, 72, 0], [69, 0, 72, 0, 76, 0, 74, 72], [69, 0, 72, 0, 77, 76, 72, 0], [74, 0, 71, 0, 74, 0, 79, 0],
+        [79, 0, 76, 0, 72, 0, 76, 79], [81, 0, 79, 76, 0, 72, 0, 0], [77, 0, 81, 0, 79, 77, 76, 0], [74, 0, 76, 74, 71, 0, 0, 0]] },
+    { bpm: 116, acordes: [[45, [57, 60, 64]], [41, [57, 60, 65]], [48, [60, 64, 67]], [43, [59, 62, 67]]],
+      arp: [0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1], bumbo: [0, 4, 8, 12], prato: [2, 6, 10, 14], solo: 'square',
+      melodia: [[69, 72, 76, 0, 81, 0, 76, 0], [77, 0, 72, 0, 69, 72, 77, 0], [76, 0, 79, 0, 84, 0, 79, 76], [74, 0, 79, 0, 83, 81, 79, 0],
+        [81, 0, 0, 76, 0, 72, 76, 0], [77, 81, 0, 84, 0, 81, 77, 0], [79, 0, 76, 0, 72, 0, 76, 79], [83, 0, 79, 0, 74, 0, 0, 0]] },
+    { bpm: 68, acordes: [[50, [57, 60, 62, 65]], [46, [58, 62, 65, 69]], [43, [58, 62, 65, 67]], [45, [57, 61, 64, 67]]],
+      arp: [0, -1, -1, 1, -1, -1, 2, -1, 3, -1, -1, 2, -1, -1, 1, -1], bumbo: [0], prato: [8], solo: 'triangle',
+      melodia: [[77, 0, 0, 81, 0, 0, 76, 0], [74, 0, 0, 77, 0, 81, 0, 0], [70, 0, 74, 0, 79, 0, 77, 0], [76, 0, 0, 73, 0, 0, 69, 0],
+        [81, 0, 0, 77, 0, 74, 0, 0], [82, 0, 81, 0, 77, 0, 74, 0], [79, 0, 0, 82, 0, 81, 79, 0], [76, 0, 0, 0, 73, 0, 0, 0]] },
+  ];
+  const VOLTAS = 2;            // cada faixa toca duas vezes e passa para a próxima
+  let atual = 0;
+  let ligada = false;
+  let grupo, medidor, relogio, proximo, passo, quadro;
+
+  function agendar() {
+    const ctx = som.motor();
+    const f = FAIXAS[atual];
+    const dura = 60 / f.bpm / 4;                       // um passo = um quarto de tempo
+    while (proximo < ctx.currentTime + 1.4) {          // folga grande: continua tocando com a aba em segundo plano
+      const total = f.melodia.length * 16;
+      if (passo >= total * VOLTAS) { trocarFaixa(atual + 1, proximo); return; }
+      const compasso = Math.floor(passo / 16) % f.melodia.length;
+      const p = passo % 16;
+      const volta = Math.floor(passo / total);
+      const [baixo, acorde] = f.acordes[compasso % f.acordes.length];
+      const t = proximo;
+      if (p % 8 === 0) som.tom(grupo, baixo - (p ? 0 : 12), t, dura * 7, 'triangle', 0.2);
+      if (f.arp[p] >= 0) som.tom(grupo, acorde[f.arp[p] % acorde.length] + (volta ? 12 : 0), t, dura * 1.8, 'square', 0.028);
+      const m = p % 2 === 0 ? f.melodia[compasso][p / 2] : 0;
+      if (m) {
+        let segura = 2;                                // a nota dura até a próxima nota da melodia
+        while (p / 2 + segura / 2 < 8 && !f.melodia[compasso][p / 2 + segura / 2] && segura < 8) segura += 2;
+        som.tom(grupo, m, t, dura * segura * 0.95, f.solo, f.solo === 'square' ? 0.05 : 0.13);
+      }
+      if (f.bumbo.includes(p)) som.tom(grupo, 36, t, 0.14, 'sine', 0.3, 24);
+      if (f.prato.includes(p)) som.chiado(grupo, t, 0.05, 0.035, 6000);
+      proximo += dura;
+      passo++;
+    }
+  }
+  function desenhar() {
+    botoes.forEach((b, i) => { b.classList.toggle('atual', i === atual); b.classList.toggle('tocando-agora', ligada && i === atual); });
+    nome.textContent = botoes[atual].textContent;
+    tocar.setAttribute('aria-pressed', ligada);
+    aviso.hidden = !ligada;
+  }
+  function mexerBarras() {
+    quadro = requestAnimationFrame(mexerBarras);
+    if (!medidor || !visivel(janela)) return;
+    const dados = new Uint8Array(medidor.frequencyBinCount);
+    medidor.getByteFrequencyData(dados);
+    // cada coluna cobre uma fatia do grave ao agudo, mais larga conforme sobe
+    colunas.forEach((c, i) => {
+      const de = Math.round(44 ** (i / 14));
+      const ate = Math.max(de + 1, Math.round(44 ** ((i + 1) / 14)));
+      let pico = 0;
+      for (let k = de; k < ate; k++) pico = Math.max(pico, dados[k]);
+      c.style.height = `${4 + Math.round((pico / 255) ** 2 * 14) * 4}px`;
+    });
+  }
+  function parar() {
+    if (!ligada) return;
+    ligada = false;
+    clearInterval(relogio);
+    cancelAnimationFrame(quadro);
+    const ctx = som.motor();
+    const velho = grupo;
+    // as notas já agendadas morrem junto com o grupo antigo
+    velho.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+    setTimeout(() => velho.disconnect(), 300);
+    colunas.forEach((c) => { c.style.height = ''; });
+    desenhar();
+  }
+  function comecar() {
+    const ctx = som.motor();
+    if (!ctx) return;
+    if (ligada) parar();
+    grupo = ctx.createGain();
+    grupo.gain.value = (volume.value / 100) ** 1.5;
+    const filtro = ctx.createBiquadFilter();           // tira o brilho áspero das ondas quadradas
+    filtro.type = 'lowpass';
+    filtro.frequency.value = 3800;
+    medidor = ctx.createAnalyser();
+    medidor.fftSize = 512;
+    medidor.smoothingTimeConstant = 0.55;
+    grupo.connect(filtro).connect(medidor).connect(som.saida);
+    ligada = true;
+    passo = 0;
+    proximo = ctx.currentTime + 0.08;
+    agendar();
+    relogio = setInterval(agendar, 200);
+    if (!calmo.matches) mexerBarras();
+    desenhar();
+  }
+  // troca de faixa; no fim de uma faixa a seguinte entra no tempo certo, sem buraco
+  function trocarFaixa(i, emenda) {
+    atual = (i + FAIXAS.length) % FAIXAS.length;
+    if (emenda && ligada) {
+      passo = 0;
+      proximo = emenda + 0.4;
+      // o nome só muda na tela quando a faixa nova começa a soar
+      const esta = grupo;
+      setTimeout(() => { if (ligada && grupo === esta) desenhar(); }, (proximo - som.motor().currentTime) * 1000);
+      return;
+    }
+    if (ligada) comecar(); else desenhar();
+  }
+  tocar.addEventListener('click', () => { if (ligada) parar(); else comecar(); });
+  janela.querySelector('.anterior').addEventListener('click', () => trocarFaixa(atual - 1));
+  janela.querySelector('.proxima').addEventListener('click', () => trocarFaixa(atual + 1));
+  botoes.forEach((b, i) => b.addEventListener('click', () => { atual = i; comecar(); }));
+  volume.addEventListener('input', () => { if (ligada) grupo.gain.setTargetAtTime((volume.value / 100) ** 1.5, som.motor().currentTime, 0.02); });
+  musica = { tocar: comecar, parar, ligada: () => ligada };
+  desenhar();
 }
 
 // ===== Estado inicial: liga o computador, ou abre direto a janela pedida no endereço =====

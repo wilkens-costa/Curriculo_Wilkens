@@ -40,6 +40,7 @@
     <a class="icone" href="#contato"><img class="pixel" src="../img/i-contato.webp" width="56" height="44" alt=""><span>Contact</span></a>
     <a class="icone" href="#curriculo"><img class="pixel" src="../img/i-pdf.webp" width="56" height="44" alt=""><span>Resume.pdf</span></a>
     <a class="icone" href="#terminal"><img class="pixel" src="../img/i-terminal.webp" width="56" height="44" alt=""><span>Terminal</span></a>
+    <a class="icone" href="#musica"><img class="pixel" src="../img/i-musica.webp" width="56" height="44" alt=""><span>Music</span></a>
   </nav>
 
   <section class="janela" id="sobre" aria-labelledby="t-sobre" data-l="1120" data-a="680" tabindex="-1">
@@ -235,6 +236,27 @@
       <noscript><p>The terminal needs JavaScript to work.</p></noscript>
     </div>
   </section>
+  <section class="janela" id="musica" aria-labelledby="t-musica" data-l="500" data-a="auto" tabindex="-1">
+    <header class="barra"><img src="../img/i-musica.webp" width="28" height="22" alt=""><h2 id="t-musica">Music</h2></header>
+    <div class="corpo tocador">
+      <div class="visor">
+        <p class="tocando"><span>Track</span><strong class="nome-faixa">Fresh coffee</strong></p>
+        <div class="barras" aria-hidden="true"></div>
+      </div>
+      <div class="comandos">
+        <button class="ctl anterior" type="button" aria-label="Previous track"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v8H0zM8 0L3 4l5 4z"/></svg></button>
+        <button class="ctl tocar" type="button" aria-label="Play or pause" aria-pressed="false"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path class="vai" d="M1 0l6 4-6 4z"/><path class="para" d="M1 0h2v8H1zM5 0h2v8H5z"/></svg></button>
+        <button class="ctl proxima" type="button" aria-label="Next track"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M6 0h2v8H6zM0 0l5 4-5 4z"/></svg></button>
+        <label class="volume"><span>Volume</span><input type="range" min="0" max="100" value="60"></label>
+      </div>
+      <ol class="faixas">
+        <li><button type="button">Fresh coffee</button></li>
+        <li><button type="button">Automatic routine</button></li>
+        <li><button type="button">Late night at the terminal</button></li>
+      </ol>
+      <p class="usa">8-bit music, generated on the spot by the site itself.</p>
+    </div>
+  </section>
 </main>
 
 <footer class="tarefas">
@@ -248,6 +270,10 @@
   <div class="abertas" role="toolbar" aria-label="Open windows"></div>
   <div class="bandeja">
     <a class="idioma" href="../" hreflang="pt-BR" lang="pt-BR" aria-label="Versão em português">PT</a>
+    <a class="ouvindo" href="#musica" aria-label="Music playing: open the player" hidden><i></i><i></i><i></i></a>
+    <button class="som" type="button" aria-label="Turn sounds on or off" aria-pressed="true">
+      <svg viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path class="f" d="M0 3h2v2H0zM2 2h1v4H2zM3 1h1v6H3z"/><path class="f ondas" d="M5 3h1v2H5zM7 1h1v1H7zM8 2h1v4H8zM7 6h1v1H7z"/><path class="c mudo" d="M5 2h1v1H5zM8 2h1v1H8zM6 3h2v2H6zM5 5h1v1H5zM8 5h1v1H8z"/></svg>
+    </button>
     <button class="tema" type="button" aria-label="Switch between light and dark theme">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="t" cx="12" cy="12" r="9"/><path class="f" d="M12 3A9 9 0 0 1 12 21z"/></svg>
     </button>
